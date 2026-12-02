@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">የንስሐ ዕቅድ</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_examine">መመርመሪያ</string>
+    <string name="tab_my_list">የእኔ ዝርዝር</string>
+    <string name="tab_plan_prayers">ዕቅድ እና ጸሎት</string>
+
+    <!-- Examine Screen -->
+    <string name="search_placeholder">ኃጢአቶችን ወይም ጥቅሶችን ፈልግ...</string>
+    <string name="category_all">ሁሉም</string>
+    <string name="category_ten_commandments">አሥርቱ ትእዛዛት</string>
+    <string name="category_thought_word_deed">በሐሳብ፣ በቃል እና በግብር</string>
+    <string name="category_neighbor">ከባልንጀራ ጋር ያለው ግንኙነት</string>
+    <string name="category_god">ከእግዚአብሔር ጋር ያለው ግንኙነት</string>
+    <string name="category_spiritual_weakness">መንፈሳዊ ድክመቶች</string>
+    <string name="sin_detail_title">የኃጢአቱ ዝርዝር ማብራሪያ</string>
+    <string name="verse_title">የቅዱስ መጽሐፍ ማስረጃ</string>
+    <string name="personal_note">የግል ማስታወሻ</string>
+    <string name="add_note">ማስታወሻ ጨምር</string>
+    <string name="edit_note">ማስታወሻ አርም</string>
+    <string name="save_note">አስቀምጥ</string>
+    <string name="cancel">ሰርዝ</string>
+
+    <!-- My List Screen -->
+    <string name="my_list_title">የመረጧቸው የንስሐ ኃጢአቶች</string>
+    <string name="my_list_empty">እስካሁን የተመረጠ የንስሐ ኃጢአት የለም። በመመርመሪያው ክፍል ውስጥ ኃጢአቶችን መምረጥ ይችላሉ።</string>
+    <string name="confession_mode">የንስሐ ንባብ ሁነታ</string>
+    <string name="confession_mode_exit">ከንባብ ሁነታ ውጣ</string>
+    <string name="add_custom_sin">አዲስ ኃጢአት/ማስታወሻ ጨምር</string>
+    <string name="custom_sin_title">የኃጢአቱ ወይም የማስታወሻው ርዕስ</string>
+    <string name="complete_confession">ንስሐ ተፈጽሟል - ዝርዝሩን አጽዳ</string>
+    <string name="confirm_wipe_title">ንስሐ ተፈጽሟል?</string>
+    <string name="confirm_wipe_message">ይህ እርምጃ ሁሉንም የተመረጡ ኃጢአቶች፣ የተጨመሩ ማስታወሻዎችን እና የግል ኃጢአቶችን ያጸዳል። የዛሬው ቀን የንስሐ ቀን ሆኖ ይመዘገባል። እርግጠኛ ነዎት?</string>
+    <string name="confirm_wipe_button">አጽዳ እና መዝግብ</string>
+
+    <!-- Plan & Prayers Screen -->
+    <string name="days_since_title">ከመጨረሻው ንስሐ በኋላ</string>
+    <string name="days_since_format">%1$d ቀናት አልፈዋል</string>
+    <string name="days_since_today">ዛሬ ንስሐ ገብተዋል!</string>
+
+    <string name="last_confession_date">የመጨረሻው ንስሐ ቀን: %1$s</string>
+    <string name="no_confession_history">እስካሁን የተመዘገበ ንስሐ የለም</string>
+    <string name="reminder_settings">የንስሐ ማስታወሻ</string>
+    <string name="enable_reminder">ሳምንታዊ የንስሐ ማስታወሻ አብራ</string>
+    <string name="reminder_discreet_title">የግል መንፈሳዊ ማስታወሻ</string>
+    <string name="reminder_discreet_body">ለራስህ ለንስሐ መመርመሪያ የምትሰጠውን ጊዜ አትዘንጋ።</string>
+
+    <string name="penance_section_title">የቀኖና እና የሕይወት ዕቅድ ማስታወሻ</string>
+    <string name="add_penance">አዲስ ቀኖና/ዕቅድ ጨምር</string>
+    <string name="penance_placeholder">ለምሳሌ: 50 ስግደት፣ የምጽዋት ተግባር...</string>
+    <string name="penance_empty">ምንም የተመዘገበ ቀኖና የለም።</string>
+
+    <string name="prayers_section_title">የንስሐ ጸሎቶች</string>
+    <string name="prayer_before_title">ከንስሐ በፊት የሚደረግ ጸሎት</string>
+    <string name="prayer_after_title">ከንስሐ በኋላ የሚደረግ ጸሎት</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">ማስተካከያዎች</string>
+    <string name="security_privacy">ደህንነት እና ምስጢራዊነት</string>
+    <string name="flag_secure_title">የማያ ገጽ ጥበቃ (FLAG_SECURE)</string>
+    <string name="flag_secure_desc">የስክሪን ፎቶዎችን ይከለክላል፤ መተግበሪያው በቅርብ ጊዜ በተከፈቱ መተግበሪያዎች ዝርዝር ውስጥ እንዳይታይ ይሸፍናል።</string>
+    <string name="biometric_title">የባዮሜትሪክ/ፒን መቆለፊያ</string>
+    <string name="biometric_desc">መተግበሪያውን ለመክፈት የጣት አሻራ ወይም የጣት/ፒን መቆለፊያ ይጠይቃል።</string>
+    <string name="appearance">መልክ እና ቅርጸ-ቁምፊ</string>
+    <string name="font_size_title">የጽሑፍ መጠን</string>
+    <string name="font_size_small">ትንሽ</string>
+    <string name="font_size_normal">መደበኛ</string>
+    <string name="font_size_large">ትልቅ</string>
+    <string name="dynamic_color_title">የማቴሪያል ዩ ቀለም (Dynamic Color)</string>
+    <string name="about_app">ስለ መተግበሪያው</string>
+    <string name="app_version">ስሪት 1.0 (ኦፍላይን)</string>
+    <string name="privacy_guarantee">100% ኦፍላይን - ምንም የኢንተርኔት ፈቃድ አይጠቀምም።</string>
+
+    <!-- Biometric Lock -->
+    <string name="lock_screen_title">የንስሐ ዕቅድ ተቆልፏል</string>
+    <string name="lock_screen_desc">ይዘቱን ለማየት እባክዎ ባዮሜትሪክን ወይም ፒን ቁጥርዎን ይጠቀሙ።</string>
+    <string name="unlock_button">መተግበሪያውን ክፈት</string>
+    <string name="biometric_prompt_title">ማንነትዎን ያረጋግጡ</string>
+    <string name="biometric_prompt_subtitle">የንስሐ ዕቅድ መተግበሪያውን ለመክፈት</string>
+</resources>
