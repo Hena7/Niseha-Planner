@@ -1,10 +1,17 @@
 package com.example.nisehaplanner.ui.components
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PostAdd
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -14,8 +21,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.nisehaplanner.R
 
@@ -29,11 +38,21 @@ fun AddCustomSinDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(24.dp),
         title = {
-            Text(
-                text = stringResource(R.string.add_custom_sin),
-                style = MaterialTheme.typography.titleMedium
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Rounded.PostAdd,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.secondary
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.add_custom_sin),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         },
         text = {
             Column {
@@ -41,6 +60,7 @@ fun AddCustomSinDialog(
                     value = titleText,
                     onValueChange = { titleText = it },
                     label = { Text(stringResource(R.string.custom_sin_title)) },
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -49,20 +69,22 @@ fun AddCustomSinDialog(
                     value = noteText,
                     onValueChange = { noteText = it },
                     label = { Text(stringResource(R.string.personal_note)) },
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(90.dp),
-                    maxLines = 3
+                        .height(100.dp),
+                    maxLines = 4
                 )
             }
         },
         confirmButton = {
-            TextButton(
+            Button(
+                shape = RoundedCornerShape(50),
                 onClick = {
                     if (titleText.isNotBlank()) {
                         onAddCustomSin(
                             titleText.trim(),
-                            2, // በሐሳብ፣ በቃል እና በግብር or General Custom Category
+                            2, // በሐሳብ፣ በቃል እና በግብር
                             "በሐሳብ፣ በቃል እና በግብር",
                             noteText.trim()
                         )

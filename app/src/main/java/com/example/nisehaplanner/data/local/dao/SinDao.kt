@@ -37,6 +37,28 @@ interface SinDao {
     @Query("UPDATE sin_items SET personalNote = :note WHERE id = :id")
     suspend fun updatePersonalNote(id: Int, note: String)
 
+    @Query("""
+        UPDATE sin_items
+        SET categoryId = :categoryId,
+            categoryNameAm = :categoryNameAm,
+            titleAm = :titleAm,
+            reflectionQuestionAm = :reflectionQuestionAm,
+            explanationAm = :explanationAm,
+            verseReferenceAm = :verseReferenceAm,
+            verseTextAm = :verseTextAm
+        WHERE id = :id AND isCustom = 0
+    """)
+    suspend fun updatePrepopulatedContent(
+        id: Int,
+        categoryId: Int,
+        categoryNameAm: String,
+        titleAm: String,
+        reflectionQuestionAm: String,
+        explanationAm: String,
+        verseReferenceAm: String,
+        verseTextAm: String
+    )
+
     @Query("UPDATE sin_items SET isSelected = 0, personalNote = '' WHERE isCustom = 0")
     suspend fun resetPrepopulatedSins()
 

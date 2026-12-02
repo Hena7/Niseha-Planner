@@ -16,6 +16,8 @@ import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 @Database(
     entities = [SinItem::class, ConfessionHistory::class, PenanceNote::class],
@@ -31,6 +33,7 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         @Volatile
         private var INSTANCE: AppDatabase? = null
+        private val populationMutex = Mutex()
 
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
@@ -60,26 +63,46 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         suspend fun checkAndPopulateIfEmpty(context: Context, sinDao: SinDao) {
-            if (sinDao.getSinCount() == 0) {
-                populateDatabase(context, sinDao)
-            }
+            populateDatabase(context, sinDao)
         }
 
         suspend fun populateDatabase(context: Context, sinDao: SinDao) {
-            try {
-                val jsonString = context.assets.open("sins_am.json")
-                    .bufferedReader()
-                    .use { it.readText() }
-                val type = object : TypeToken<List<SinItem>>() {}.type
-                val sins: List<SinItem> = Gson().fromJson(jsonString, type)
-                val sanitizedSins = sins.map {
-                    it.copy(
-                        personalNote = it.personalNote ?: ""
-                    )
+            populationMutex.withLock {
+                try {
+                    val jsonString = context.assets.open("sins_am.json")
+                        .bufferedReader()
+                        .use { it.readText() }
+                    val type = object : TypeToken<List<SinItem>>() {}.type
+                    val sins: List<SinItem> = Gson().fromJson(jsonString, type)
+                    val sanitizedSins = sins.map {
+                        it.copy(
+                            personalNote = it.personalNote ?: ""
+                        )
+                    }
+                    if (sinDao.getSinCount() == 0) {
+                        sinDao.insertAll(sanitizedSins)
+                    } else {
+                        sanitizedSins.forEach { sin ->
+                            val existing = sinDao.getSinById(sin.id)
+                            if (existing == null) {
+                                sinDao.insert(sin)
+                            } else if (!existing.isCustom) {
+                                sinDao.updatePrepopulatedContent(
+                                    id = sin.id,
+                                    categoryId = sin.categoryId,
+                                    categoryNameAm = sin.categoryNameAm,
+                                    titleAm = sin.titleAm,
+                                    reflectionQuestionAm = sin.reflectionQuestionAm,
+                                    explanationAm = sin.explanationAm,
+                                    verseReferenceAm = sin.verseReferenceAm,
+                                    verseTextAm = sin.verseTextAm
+                                )
+                            }
+                        }
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
                 }
-                sinDao.insertAll(sanitizedSins)
-            } catch (e: Exception) {
-                e.printStackTrace()
             }
         }
     }

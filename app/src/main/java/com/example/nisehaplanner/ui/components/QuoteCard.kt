@@ -2,17 +2,20 @@ package com.example.nisehaplanner.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +27,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.nisehaplanner.ui.theme.GoldBorder
+import com.example.nisehaplanner.ui.theme.GoldBorderDark
+import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
 import com.example.nisehaplanner.ui.theme.QuoteCardDarkBg
 import com.example.nisehaplanner.ui.theme.QuoteCardLightBg
 
@@ -35,29 +40,42 @@ fun QuoteCard(
 ) {
     if (verseTextAm.isBlank()) return
 
-    val isDark = isSystemInDarkTheme()
+    val isDark = LocalIsDarkTheme.current
     val bgColor = if (isDark) QuoteCardDarkBg else QuoteCardLightBg
+    val accentColor = if (isDark) GoldBorderDark else GoldBorder
+    val shape = RoundedCornerShape(14.dp)
 
-    Box(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .height(IntrinsicSize.Min)
+            .clip(shape)
             .background(bgColor)
-            .border(1.dp, GoldBorder.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
-            .padding(14.dp)
+            .border(1.dp, accentColor.copy(alpha = 0.35f), shape)
     ) {
-        Column {
+        Box(
+            modifier = Modifier
+                .width(4.dp)
+                .fillMaxHeight()
+                .background(accentColor)
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 14.dp, vertical = 12.dp)
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Default.Info,
+                    imageVector = Icons.Rounded.FormatQuote,
                     contentDescription = null,
-                    tint = GoldBorder,
-                    modifier = Modifier.padding(end = 6.dp)
+                    tint = accentColor,
+                    modifier = Modifier.size(18.dp)
                 )
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = verseReferenceAm,
                     style = MaterialTheme.typography.labelLarge,
-                    color = GoldBorder,
+                    color = accentColor,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -66,8 +84,7 @@ fun QuoteCard(
                 text = "« $verseTextAm »",
                 style = MaterialTheme.typography.bodyMedium,
                 fontStyle = FontStyle.Italic,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 4.dp)
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }

@@ -2,10 +2,15 @@
 <resources>
     <string name="app_name">የንስሐ ዕቅድ</string>
 
-    <!-- Navigation Tabs -->
+    <!-- Navigation & Common -->
     <string name="tab_examine">መመርመሪያ</string>
     <string name="tab_my_list">የእኔ ዝርዝር</string>
     <string name="tab_plan_prayers">ዕቅድ እና ጸሎት</string>
+    <string name="navigate_back">ተመለስ</string>
+    <string name="examine_empty">ምንም የተገኘ ኃጢአት የለም።</string>
+    <string name="selected_count_one">1 ተመርጧል</string>
+    <string name="selected_count_format">%1$d ተመርጠዋል</string>
+    <string name="clear_filters">ማጣሪያውን አጽዳ</string>
 
     <!-- Examine Screen -->
     <string name="search_placeholder">ኃጢአቶችን ወይም ጥቅሶችን ፈልግ...</string>
@@ -27,7 +32,8 @@
     <string name="my_list_title">የመረጧቸው የንስሐ ኃጢአቶች</string>
     <string name="my_list_empty">እስካሁን የተመረጠ የንስሐ ኃጢአት የለም። በመመርመሪያው ክፍል ውስጥ ኃጢአቶችን መምረጥ ይችላሉ።</string>
     <string name="confession_mode">የንስሐ ንባብ ሁነታ</string>
-    <string name="confession_mode_exit">ከንባብ ሁነታ ውጣ</string>
+    <string name="confession_mode_subtitle">በጸጥታ ለማንበብ የተዘጋጀ</string>
+    <string name="confession_mode_exit">ውጣ</string>
     <string name="add_custom_sin">አዲስ ኃጢአት/ማስታወሻ ጨምር</string>
     <string name="custom_sin_title">የኃጢአቱ ወይም የማስታወሻው ርዕስ</string>
     <string name="complete_confession">ንስሐ ተፈጽሟል - ዝርዝሩን አጽዳ</string>
@@ -37,6 +43,7 @@
 
     <!-- Plan & Prayers Screen -->
     <string name="days_since_title">ከመጨረሻው ንስሐ በኋላ</string>
+    <string name="days_since_one">1 ቀን አልፏል</string>
     <string name="days_since_format">%1$d ቀናት አልፈዋል</string>
     <string name="days_since_today">ዛሬ ንስሐ ገብተዋል!</string>
 
@@ -62,7 +69,7 @@
     <string name="flag_secure_title">የማያ ገጽ ጥበቃ (FLAG_SECURE)</string>
     <string name="flag_secure_desc">የስክሪን ፎቶዎችን ይከለክላል፤ መተግበሪያው በቅርብ ጊዜ በተከፈቱ መተግበሪያዎች ዝርዝር ውስጥ እንዳይታይ ይሸፍናል።</string>
     <string name="biometric_title">የባዮሜትሪክ/ፒን መቆለፊያ</string>
-    <string name="biometric_desc">መተግበሪያውን ለመክፈት የጣት አሻራ ወይም የጣት/ፒን መቆለፊያ ይጠይቃል።</string>
+    <string name="biometric_desc">መተግበሪያውን ለመክፈት የጣት አሻራ ወይም የፒን መቆለፊያ ይጠይቃል።</string>
     <string name="appearance">መልክ እና ቅርጸ-ቁምፊ</string>
     <string name="theme_mode_title">የገጽታ ቀለም (Theme)</string>
     <string name="theme_mode_system">የስርዓቱ (System)</string>
