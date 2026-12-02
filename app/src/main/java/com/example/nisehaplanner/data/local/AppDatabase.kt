@@ -72,7 +72,12 @@ abstract class AppDatabase : RoomDatabase() {
                     .use { it.readText() }
                 val type = object : TypeToken<List<SinItem>>() {}.type
                 val sins: List<SinItem> = Gson().fromJson(jsonString, type)
-                sinDao.insertAll(sins)
+                val sanitizedSins = sins.map {
+                    it.copy(
+                        personalNote = it.personalNote ?: ""
+                    )
+                }
+                sinDao.insertAll(sanitizedSins)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
