@@ -18,16 +18,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.Fingerprint
-import androidx.compose.material.icons.rounded.FormatSize
-import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
@@ -51,7 +48,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -109,7 +105,7 @@ fun SettingsScreen(
             .fillMaxSize()
             .padding(horizontal = 16.dp),
         contentPadding = PaddingValues(top = 12.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // Security & Privacy Group
         item {
@@ -136,8 +132,6 @@ fun SettingsScreen(
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        SettingsIconBadge(icon = Icons.Rounded.Key)
-                        Spacer(modifier = Modifier.width(12.dp))
                         Column(
                             modifier = Modifier
                                 .weight(1f)
@@ -187,8 +181,6 @@ fun SettingsScreen(
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        SettingsIconBadge(icon = Icons.Rounded.Fingerprint)
-                        Spacer(modifier = Modifier.width(12.dp))
                         Column(
                             modifier = Modifier
                                 .weight(1f)
@@ -228,9 +220,8 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
                     )
 
-                    // FLAG_SECURE (Always Enabled)
+                    // Screen Protection (Always Enabled)
                     SettingsSwitchRow(
-                        icon = Icons.Rounded.Security,
                         title = stringResource(R.string.flag_secure_title),
                         subtitle = stringResource(R.string.flag_secure_always_on),
                         checked = true,
@@ -254,11 +245,12 @@ fun SettingsScreen(
                 Column {
                     // Theme Mode Selector
                     Column(modifier = Modifier.padding(16.dp)) {
-                        SettingsRowHeader(
-                            icon = Icons.Rounded.DarkMode,
-                            title = stringResource(R.string.theme_mode_title)
+                        Text(
+                            text = stringResource(R.string.theme_mode_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         SegmentedPillSelector(
                             options = listOf(
                                 0 to stringResource(R.string.theme_mode_system),
@@ -278,11 +270,12 @@ fun SettingsScreen(
 
                     // Font Size Selector
                     Column(modifier = Modifier.padding(16.dp)) {
-                        SettingsRowHeader(
-                            icon = Icons.Rounded.FormatSize,
-                            title = stringResource(R.string.font_size_title)
+                        Text(
+                            text = stringResource(R.string.font_size_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         SegmentedPillSelector(
                             options = listOf(
                                 0.9f to stringResource(R.string.font_size_small),
@@ -301,7 +294,6 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
                         )
                         SettingsSwitchRow(
-                            icon = Icons.Rounded.Palette,
                             title = stringResource(R.string.dynamic_color_title),
                             subtitle = null,
                             checked = isDynamicColorEnabled,
@@ -313,8 +305,10 @@ fun SettingsScreen(
             }
         }
 
-        // About App Section
+        // About App Section (ስለ መተግበሪያው)
         item {
+            SettingsSectionTitle(title = stringResource(R.string.about_app))
+            Spacer(modifier = Modifier.height(6.dp))
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
@@ -323,42 +317,81 @@ fun SettingsScreen(
                 ),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_confession_banner),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(RoundedCornerShape(14.dp)),
-                        contentScale = ContentScale.Crop
-                    )
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.about_app),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                Column {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_confession_banner),
+                            contentDescription = stringResource(R.string.app_name),
+                            modifier = Modifier
+                                .size(58.dp)
+                                .clip(RoundedCornerShape(14.dp)),
+                            contentScale = ContentScale.Crop
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = stringResource(R.string.app_version),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Surface(
-                            shape = RoundedCornerShape(50),
-                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
-                        ) {
+                        Spacer(modifier = Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.app_name),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = stringResource(R.string.app_version),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = stringResource(R.string.privacy_guarantee),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.secondary,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        thickness = 0.75.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_enda_iyesus_gibi_gubae),
+                            contentDescription = stringResource(R.string.branding_org_name),
+                            modifier = Modifier
+                                .size(58.dp)
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+                        Spacer(modifier = Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.branding_attribution_title),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = stringResource(R.string.branding_org_name),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = stringResource(R.string.branding_prepared_by),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -416,7 +449,7 @@ private fun ChangePasswordDialog(
             }
         },
         text = {
-            Column {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = currentPassword,
                     onValueChange = { if (it.length <= CryptoEngine.MAX_PASSWORD_LENGTH) currentPassword = it },
@@ -517,42 +550,7 @@ private fun SettingsSectionTitle(title: String) {
 }
 
 @Composable
-private fun SettingsIconBadge(icon: ImageVector) {
-    Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-        modifier = Modifier.size(38.dp)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun SettingsRowHeader(
-    icon: ImageVector,
-    title: String
-) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        SettingsIconBadge(icon = icon)
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold
-        )
-    }
-}
-
-@Composable
 private fun SettingsSwitchRow(
-    icon: ImageVector,
     title: String,
     subtitle: String?,
     checked: Boolean,
@@ -565,8 +563,6 @@ private fun SettingsSwitchRow(
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SettingsIconBadge(icon = icon)
-        Spacer(modifier = Modifier.width(12.dp))
         Column(
             modifier = Modifier
                 .weight(1f)

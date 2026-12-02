@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,10 +33,9 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -244,24 +245,11 @@ fun AppNavigation(
 
                 TopAppBar(
                     navigationIcon = {
-                        FilledTonalIconButton(
-                            onClick = ::handleTopBackClick,
-                            modifier = Modifier
-                                .padding(start = 8.dp)
-                                .size(38.dp),
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = if (isReadingModeActive) {
-                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.65f)
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
-                                },
-                                contentColor = contentColor
-                            )
-                        ) {
+                        IconButton(onClick = ::handleTopBackClick) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                                 contentDescription = stringResource(R.string.navigate_back),
-                                modifier = Modifier.size(20.dp)
+                                tint = contentColor
                             )
                         }
                     },
@@ -344,24 +332,17 @@ fun AppNavigation(
                                 )
                             }
                         } else if (currentRoute != Screen.Settings.route) {
-                            FilledTonalIconButton(
+                            IconButton(
                                 onClick = {
                                     navController.navigate(Screen.Settings.route) {
                                         launchSingleTop = true
                                     }
-                                },
-                                modifier = Modifier
-                                    .padding(end = 8.dp)
-                                    .size(38.dp),
-                                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
-                                    contentColor = MaterialTheme.colorScheme.onSurface
-                                )
+                                }
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Settings,
                                     contentDescription = stringResource(R.string.settings_title),
-                                    modifier = Modifier.size(20.dp)
+                                    tint = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -454,6 +435,8 @@ fun AppNavigation(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+                .imePadding()
         ) {
             NavHost(
                 navController = navController,

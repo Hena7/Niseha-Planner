@@ -9,6 +9,8 @@
     <string name="tab_plan_prayers">ዕቅድ እና ጸሎት</string>
     <string name="navigate_back">ተመለስ</string>
     <string name="examine_empty">ምንም የተገኘ ኃጢአት የለም።</string>
+    <string name="examine_search_empty">ለ«%1$s» የሚዛመድ ኃጢአት አልተገኘም።\nበሌላ ቃል ይሞክሩ ወይም ፍለጋውን ያጽዱ።</string>
+    <string name="clear_search">ፍለጋውን አጽዳ</string>
     <string name="selected_count_one">1 ተመርጧል</string>
     <string name="selected_count_format">%1$d ተመርጠዋል</string>
     <string name="clear_filters">ማጣሪያውን አጽዳ</string>
@@ -67,27 +69,27 @@
     <!-- Settings Screen -->
     <string name="settings_title">ማስተካከያዎች</string>
     <string name="security_privacy">ደህንነት እና ምስጢራዊነት</string>
-    <string name="flag_secure_title">የማያ ገጽ ጥበቃ (FLAG_SECURE)</string>
-    <string name="flag_secure_desc">የስክሪን ፎቶዎችን ይከለክላል፤ መተግበሪያው በቅርብ ጊዜ በተከፈቱ መተግበሪያዎች ዝርዝር ውስጥ እንዳይታይ ይሸፍናል።</string>
-    <string name="biometric_title">የባዮሜትሪክ/ፒን መቆለፊያ</string>
-    <string name="biometric_desc">መተግበሪያውን ለመክፈት የጣት አሻራ ወይም የፒን መቆለፊያ ይጠይቃል።</string>
+    <string name="flag_secure_title">የማያ ገጽ ጥበቃ</string>
+    <string name="flag_secure_desc">የስክሪን ፎቶዎችንና መተግበሪያው በቅርብ ጊዜ መተግበሪያዎች ዝርዝር ውስጥ እንዳይታይ ይከለክላል።</string>
+    <string name="biometric_title">በጣት አሻራ / ፊት መክፈት</string>
+    <string name="biometric_desc">መተግበሪያውን ለመክፈት የጣት አሻራ ወይም የፊት መለያ ይጠቀማል።</string>
     <string name="appearance">መልክ እና ቅርጸ-ቁምፊ</string>
-    <string name="theme_mode_title">የገጽታ ቀለም (Theme)</string>
-    <string name="theme_mode_system">የስርዓቱ (System)</string>
-    <string name="theme_mode_light">ብርሃን (Light)</string>
-    <string name="theme_mode_dark">ጨለማ (Dark)</string>
+    <string name="theme_mode_title">የገጽታ ቀለም</string>
+    <string name="theme_mode_system">የስርዓቱ</string>
+    <string name="theme_mode_light">ብርሃን</string>
+    <string name="theme_mode_dark">ጨለማ</string>
     <string name="font_size_title">የጽሑፍ መጠን</string>
     <string name="font_size_small">ትንሽ</string>
     <string name="font_size_normal">መደበኛ</string>
     <string name="font_size_large">ትልቅ</string>
-    <string name="dynamic_color_title">የማቴሪያል ዩ ቀለም (Dynamic Color)</string>
+    <string name="dynamic_color_title">የስልኩ ገጽታ ቀለም</string>
     <string name="about_app">ስለ መተግበሪያው</string>
-    <string name="app_version">ስሪት 1.0 (ኦፍላይን)</string>
-    <string name="privacy_guarantee">100% ኦፍላይን - ምንም የኢንተርኔት ፈቃድ አይጠቀምም።</string>
+    <string name="app_version">ስሪት 1.0</string>
+    <string name="privacy_guarantee">ያለ ኢንተርኔት በስልክዎ ላይ ብቻ የሚሠራ</string>
 
     <!-- Biometric Lock -->
     <string name="lock_screen_title">የንስሐ ዕቅድ ተቆልፏል</string>
-    <string name="lock_screen_desc">ይዘቱን ለማየት እባክዎ ባዮሜትሪክን ወይም ፒን ቁጥርዎን ይጠቀሙ።</string>
+    <string name="lock_screen_desc">ይዘቱን ለማየት እባክዎ የይለፍ ቃልዎን ወይም የጣት አሻራዎን ይጠቀሙ።</string>
     <string name="unlock_button">መተግበሪያውን ክፈት</string>
     <string name="biometric_prompt_title">ማንነትዎን ያረጋግጡ</string>
     <string name="biometric_prompt_subtitle">የንስሐ ዕቅድ መተግበሪያውን ለመክፈት</string>
@@ -150,37 +152,42 @@
 
     <!-- Security Setup, Lock & Forgot-Password Wipe -->
     <string name="security_setup_title">የደህንነት መቆለፊያ አዘጋጅ</string>
-    <string name="security_setup_subtitle">የግል የንስሐ ዝርዝርዎን፣ ማስታወሻዎችዎን እና ቀኖናዎን በAES-256-GCM ምስጠራ በስልክዎ ላይ ለመጠበቅ የይለፍ ቃል ያዘጋጁ።</string>
-    <string name="security_jit_notice">ጸሎቶችንና ማብራሪያዎችን በነጻነት ማንበብ ይችላሉ፤ ኃጢአትን ለመምረጥ፣ ማስታወሻ ለመጻፍ ወይም «የእኔ ዝርዝር» ለመክፈት ግን መጀመሪያ የይለፍ ቃል ማዘጋጀት ያስፈልጋል።</string>
+    <string name="security_setup_subtitle">የግል የንስሐ ዝርዝርዎን እና ማስታወሻዎችዎን በምስጢር ለመጠበቅ የይለፍ ቃል ያዘጋጁ።</string>
+    <string name="security_jit_notice">ለመመዝገብ ወይም «የእኔ ዝርዝር»ን ለመክፈት መጀመሪያ የይለፍ ቃል ያዘጋጁ።</string>
     <string name="password_label">የይለፍ ቃል (ከ4–8 ቁምፊ)</string>
     <string name="confirm_password_label">የይለፍ ቃል ያረጋግጡ</string>
     <string name="password_rule_length">ከ4 እስከ 8 ቁምፊዎች መሆን አለበት</string>
     <string name="password_rule_match">ሁለቱ የይለፍ ቃሎች መመሳሰል አለባቸው</string>
     <string name="save_password_button">የይለፍ ቃል አስቀምጥ</string>
-    <string name="biometric_setup_title">የባዮሜትሪክ መክፈቻ ያብሩ?</string>
-    <string name="biometric_setup_desc">መተግበሪያውን በፍጥነት ለመክፈት የጣት አሻራ ወይም የፊት መለያ መጠቀም ይችላሉ። የይለፍ ቃልዎ ሁልጊዜ እንደ አማራጭ ይኖራል።</string>
-    <string name="enable_biometric_button">አዎ፣ ባዮሜትሪክ አብራ</string>
-    <string name="skip_biometric_button">አሁን አይሁን (በይለፍ ቃል ብቻ)</string>
+    <string name="biometric_setup_title">በጣት አሻራ / ፊት መክፈት ያብሩ?</string>
+    <string name="biometric_setup_desc">በፍጥነት ለመክፈት የጣት አሻራ ወይም የፊት መለያ መጠቀም ይችላሉ፤ የይለፍ ቃልዎ ሁልጊዜ ይሠራል።</string>
+    <string name="enable_biometric_button">አብራ</string>
+    <string name="skip_biometric_button">በይለፍ ቃል ብቻ ቀጥል</string>
     <string name="enter_password_label">የይለፍ ቃልዎን ያስገቡ</string>
     <string name="unlock_with_password">በይለፍ ቃል ክፈት</string>
-    <string name="unlock_with_biometric">በጣት አሻራ/ፊት ክፈት</string>
+    <string name="unlock_with_biometric">በጣት አሻራ / ፊት ክፈት</string>
     <string name="use_password_instead">በይለፍ ቃል ግባ</string>
     <string name="wrong_password_attempts">የተሳሳተ የይለፍ ቃል (ቀሪ ሙከራዎች፡ %1$d)</string>
     <string name="cooldown_message">በተደጋጋሚ ስህተት ምክንያት ለ%1$d ሰከንድ ይጠብቁ</string>
     <string name="forgot_password_button">የይለፍ ቃል ረሳሁ?</string>
     <string name="forgot_wipe_title">የይለፍ ቃልዎን ረስተዋል?</string>
-    <string name="forgot_wipe_warning">የእርስዎ የንስሐ መረጃዎች በAES-256-GCM ተመስጥረው በስልክዎ ላይ ብቻ ስለሚቀመጡ ያለ ይለፍ ቃል መመለስ አይቻልም።\n\nከቀጠሉ የሚከተሉት በቋሚነት ይጠፋሉ፦\n• የተመረጡ የንስሐ ኃጢአቶች\n• በግል የተጨመሩ ኃጢአቶችና ማስታወሻዎች\n• የቀኖና ማስታወሻዎችና የንስሐ ታሪክ\n• የይለፍ ቃል እና የባዮሜትሪክ ቅንብር\n\n(የመተግበሪያው ዋና የኃጢአት ዝርዝር ግን ሳይነካ ይቀመጣል።)</string>
+    <string name="forgot_wipe_warning">የግል የንስሐ መረጃዎችዎ በምስጢር ተቆልፈው ስለሚቀመጡ ያለ ይለፍ ቃል መመለስ አይቻልም።\n\nከቀጠሉ የሚከተሉት በቋሚነት ይጠፋሉ፦\n• የተመረጡ የንስሐ ኃጢአቶች\n• የግል ማስታወሻዎችና የተጨመሩ ኃጢአቶች\n• የቀኖና ማስታወሻዎችና የንስሐ ታሪክ\n• የይለፍ ቃል ቅንብር\n\n(ዋናው የኃጢአት መመርመሪያ ዝርዝር ግን አይጠፋም።)</string>
     <string name="forgot_wipe_type_instruction">ይህን ለማረጋገጥ ከታች «አጥፋ» ብለው ይጻፉ</string>
     <string name="forgot_wipe_keyword">አጥፋ</string>
     <string name="forgot_wipe_confirm_button">መረጃዎቼን በቋሚነት አጥፋ</string>
     <string name="change_password_title">የይለፍ ቃል ቀይር</string>
     <string name="setup_password_title">የይለፍ ቃል አዘጋጅ</string>
-    <string name="password_set_status">መተግበሪያው በ4–8 ቁምፊ የይለፍ ቃል እና በAES-256-GCM ምስጠራ ተጠብቋል።</string>
+    <string name="password_set_status">መተግበሪያው በይለፍ ቃል ተቆልፏል።</string>
     <string name="password_not_set_status">እስካሁን የይለፍ ቃል አልተዘጋጀም።</string>
     <string name="current_password_label">የአሁኑ የይለፍ ቃል</string>
     <string name="new_password_label">አዲስ የይለፍ ቃል (ከ4–8 ቁምፊ)</string>
-    <string name="flag_secure_always_on">ሁልጊዜ የነቃ — የስክሪን ፎቶዎችንና በቅርብ ጊዜ መተግበሪያዎች ዝርዝር ላይ መታየትን ይከለክላል።</string>
-    <string name="biometric_requires_password">መጀመሪያ የይለፍ ቃል ማዘጋጀት ያስፈልጋል።</string>
-    <string name="biometric_unavailable">በዚህ መሣሪያ ላይ ባዮሜትሪክ አልተገኘም ወይም አልተዋቀረም።</string>
+    <string name="flag_secure_always_on">የስክሪን ፎቶዎችንና በቅርብ ጊዜ መተግበሪያዎች ዝርዝር ውስጥ መታየትን ይከለክላል።</string>
+    <string name="biometric_requires_password">መጀመሪያ የይለፍ ቃል ያዘጋጁ።</string>
+    <string name="biometric_unavailable">በዚህ መሣሪያ ላይ የጣት አሻራ ወይም የፊት መለያ አልተገኘም።</string>
     <string name="password_changed_toast">የይለፍ ቃሉ በተሳካ ሁኔታ ተቀይሯል።</string>
+
+    <!-- Branding -->
+    <string name="branding_org_name">እንዳ ኢየሱስ ግቢ ጉባኤ</string>
+    <string name="branding_prepared_by">በ እንዳ ኢየሱስ ግቢ ጉባኤ የተዘጋጀ</string>
+    <string name="branding_attribution_title">ያዘጋጀው</string>
 </resources>

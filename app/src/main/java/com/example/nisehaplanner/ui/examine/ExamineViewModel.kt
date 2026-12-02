@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.nisehaplanner.data.local.entity.SinItem
 import com.example.nisehaplanner.data.repository.PlannerRepository
+import com.example.nisehaplanner.util.AmharicNormalizer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +19,11 @@ data class GuideScope(
     val servant: Boolean
 )
 
+data class ExamineProfileFilter(
+    val categoryId: Int,
+    val guideScope: GuideScope?
+)
+
 class ExamineViewModel(
     private val repository: PlannerRepository
 ) : ViewModel() {
@@ -26,35 +32,21 @@ class ExamineViewModel(
     val selectedCategoryId = MutableStateFlow(0) // 0 = All
     val guideScope = MutableStateFlow<GuideScope?>(null)
 
+    private val sinsFlow = repository.allSins
+    private val profileFlow = combine(selectedCategoryId, guideScope) { categoryId, scope ->
+        ExamineProfileFilter(categoryId = categoryId, guideScope = scope)
+    }
+
     val sins: StateFlow<List<SinItem>> = combine(
-        repository.allSins,
-        searchQuery,
-        selectedCategoryId,
-        guideScope
-    ) { allSins, query, categoryId, scope ->
-        allSins.filter { sin ->
-            val matchesScope = if (scope == null || sin.isCustom) {
-                true
-            } else {
-                when (sin.guideTag) {
-                    "OVER_18" -> scope.over18
-                    "MARRIED" -> scope.married
-                    "SERVANT" -> scope.servant
-                    else -> true
-                }
-            }
-            val matchesCategory = (categoryId == 0 || sin.categoryId == categoryId)
-            val matchesQuery = if (query.isBlank()) {
-                true
-            } else {
-                sin.titleAm.contains(query, ignoreCase = true) ||
-                        sin.explanationAm.contains(query, ignoreCase = true) ||
-                        sin.reflectionQuestionAm.contains(query, ignoreCase = true) ||
-                        sin.verseReferenceAm.contains(query, ignoreCase = true) ||
-                        sin.verseTextAm.contains(query, ignoreCase = true)
-            }
-            matchesScope && matchesCategory && matchesQuery
-        }
+        sinsFlow,
+        profileFlow,
+        searchQuery
+    ) { allSins, profile, query ->
+        filterSins(
+            allSins = allSins,
+            profile = profile,
+            query = query
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -87,6 +79,50 @@ class ExamineViewModel(
     fun updatePersonalNote(sinId: Int, note: String) {
         viewModelScope.launch {
             repository.updatePersonalNote(sinId, note)
+        }
+    }
+
+    companion object {
+        fun filterSins(
+            allSins: List<SinItem>,
+            profile: ExamineProfileFilter,
+            query: String
+        ): List<SinItem> {
+            val normalizedQuery = AmharicNormalizer.normalizeAmharic(query)
+            return allSins.filter { sin ->
+                val matchesScope = if (profile.guideScope == null || sin.isCustom) {
+                    true
+                } else {
+                    when (sin.guideTag) {
+                        "OVER_18" -> profile.guideScope.over18
+                        "MARRIED" -> profile.guideScope.married
+                        "SERVANT" -> profile.guideScope.servant
+                        else -> true
+                    }
+                }
+                val matchesCategory = (profile.categoryId == 0 || sin.categoryId == profile.categoryId)
+                val matchesQuery = if (normalizedQuery.isEmpty()) {
+                    true
+                } else {
+                    sinMatchesQuery(sin, normalizedQuery)
+                }
+                matchesScope && matchesCategory && matchesQuery
+            }
+        }
+
+        fun sinMatchesQuery(sin: SinItem, normalizedQuery: String): Boolean {
+            if (normalizedQuery.isEmpty()) return true
+            val fields = listOf(
+                sin.titleAm,
+                sin.reflectionQuestionAm,
+                sin.explanationAm,
+                sin.verseReferenceAm,
+                sin.verseTextAm,
+                sin.categoryNameAm
+            )
+            return fields.any { field ->
+                AmharicNormalizer.normalizeAmharic(field).contains(normalizedQuery)
+            }
         }
     }
 }

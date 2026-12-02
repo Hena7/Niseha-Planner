@@ -1,6 +1,5 @@
 package com.example.nisehaplanner.ui.examine
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,16 +15,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -100,7 +95,7 @@ fun ExamineScreen(
                     IconButton(onClick = { viewModel.onSearchQueryChanged("") }) {
                         Icon(
                             imageVector = Icons.Rounded.Clear,
-                            contentDescription = stringResource(R.string.cancel),
+                            contentDescription = stringResource(R.string.clear_search),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -131,15 +126,6 @@ fun ExamineScreen(
                     selected = isSelected,
                     onClick = { viewModel.onCategorySelected(cat.id) },
                     shape = RoundedCornerShape(50),
-                    leadingIcon = if (isSelected) {
-                        {
-                            Icon(
-                                imageVector = Icons.Rounded.Check,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    } else null,
                     label = {
                         Text(
                             text = stringResource(cat.nameRes),
@@ -149,8 +135,7 @@ fun ExamineScreen(
                     colors = FilterChipDefaults.filterChipColors(
                         containerColor = MaterialTheme.colorScheme.surface,
                         selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
                     ),
                     border = FilterChipDefaults.filterChipBorder(
                         enabled = true,
@@ -209,50 +194,40 @@ fun ExamineScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp),
+                    .padding(24.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Card(
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Column(
-                        modifier = Modifier.padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.size(56.dp)
+                    Icon(
+                        imageVector = Icons.Rounded.SearchOff,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(40.dp)
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    val emptyText = if (searchQuery.isNotBlank()) {
+                        stringResource(R.string.examine_search_empty, searchQuery.trim())
+                    } else {
+                        stringResource(R.string.examine_empty)
+                    }
+                    Text(
+                        text = emptyText,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                    if (searchQuery.isNotEmpty() || selectedCategory != 0) {
+                        Spacer(modifier = Modifier.height(14.dp))
+                        FilledTonalButton(
+                            shape = RoundedCornerShape(50),
+                            onClick = {
+                                viewModel.onSearchQueryChanged("")
+                                viewModel.onCategorySelected(0)
+                            }
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Rounded.SearchOff,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = stringResource(R.string.examine_empty),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
-                        )
-                        if (searchQuery.isNotEmpty() || selectedCategory != 0) {
-                            Spacer(modifier = Modifier.height(14.dp))
-                            FilledTonalButton(
-                                shape = RoundedCornerShape(50),
-                                onClick = {
-                                    viewModel.onSearchQueryChanged("")
-                                    viewModel.onCategorySelected(0)
-                                }
-                            ) {
-                                Text(stringResource(R.string.clear_filters))
-                            }
+                            Text(stringResource(R.string.clear_filters))
                         }
                     }
                 }
