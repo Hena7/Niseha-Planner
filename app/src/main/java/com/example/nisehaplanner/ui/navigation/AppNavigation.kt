@@ -13,15 +13,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.EventNote
+import androidx.compose.material.icons.automirrored.outlined.FactCheck
+import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.outlined.EventNote
-import androidx.compose.material.icons.outlined.FactCheck
-import androidx.compose.material.icons.outlined.ManageSearch
+import androidx.compose.material.icons.automirrored.rounded.EventNote
+import androidx.compose.material.icons.automirrored.rounded.FactCheck
+import androidx.compose.material.icons.automirrored.rounded.ManageSearch
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.EventNote
-import androidx.compose.material.icons.rounded.FactCheck
-import androidx.compose.material.icons.rounded.ManageSearch
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ButtonDefaults
@@ -56,8 +58,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.nisehaplanner.R
+import com.example.nisehaplanner.ui.assessment.AssessmentOptionsScreen
+import com.example.nisehaplanner.ui.assessment.AssessmentOverviewScreen
+import com.example.nisehaplanner.ui.assessment.AssessmentQuestionnaireScreen
+import com.example.nisehaplanner.ui.assessment.SelfAssessmentViewModel
 import com.example.nisehaplanner.ui.examine.ExamineScreen
 import com.example.nisehaplanner.ui.examine.ExamineViewModel
+import com.example.nisehaplanner.ui.home.HomeScreen
 import com.example.nisehaplanner.ui.mylist.MyListScreen
 import com.example.nisehaplanner.ui.mylist.MyListViewModel
 import com.example.nisehaplanner.ui.planprayers.PlanPrayersScreen
@@ -71,23 +78,47 @@ sealed class Screen(
     val selectedIcon: ImageVector?,
     val unselectedIcon: ImageVector?
 ) {
+    object Home : Screen(
+        "home",
+        R.string.tab_home,
+        Icons.Rounded.Home,
+        Icons.Outlined.Home
+    )
     object Examine : Screen(
         "examine",
         R.string.tab_examine,
-        Icons.Rounded.ManageSearch,
-        Icons.Outlined.ManageSearch
+        Icons.AutoMirrored.Rounded.ManageSearch,
+        Icons.AutoMirrored.Outlined.ManageSearch
     )
     object MyList : Screen(
         "my_list",
         R.string.tab_my_list,
-        Icons.Rounded.FactCheck,
-        Icons.Outlined.FactCheck
+        Icons.AutoMirrored.Rounded.FactCheck,
+        Icons.AutoMirrored.Outlined.FactCheck
     )
     object PlanPrayers : Screen(
         "plan_prayers",
         R.string.tab_plan_prayers,
-        Icons.Rounded.EventNote,
-        Icons.Outlined.EventNote
+        Icons.AutoMirrored.Rounded.EventNote,
+        Icons.AutoMirrored.Outlined.EventNote
+    )
+    object AssessmentOptions : Screen(
+        "assessment_options",
+        R.string.assessment_title,
+        null,
+        null
+    )
+    object AssessmentOverview : Screen(
+        "assessment_overview",
+        R.string.questionnaire_overview_title,
+        null,
+        null
+    )
+    object AssessmentQuestionnaire : Screen(
+        "assessment_questionnaire",
+        R.string.assessment_title,
+        null,
+        null
     )
     object Settings : Screen(
         "settings",
@@ -98,6 +129,7 @@ sealed class Screen(
 }
 
 val bottomNavScreens = listOf(
+    Screen.Home,
     Screen.Examine,
     Screen.MyList,
     Screen.PlanPrayers
@@ -110,6 +142,7 @@ fun AppNavigation(
     myListViewModel: MyListViewModel,
     planPrayersViewModel: PlanPrayersViewModel,
     settingsViewModel: SettingsViewModel,
+    selfAssessmentViewModel: SelfAssessmentViewModel,
     navController: NavHostController = rememberNavController()
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -118,6 +151,8 @@ fun AppNavigation(
 
     val isConfessionMode by myListViewModel.isConfessionMode.collectAsStateWithLifecycle()
     val selectedSins by myListViewModel.selectedSins.collectAsStateWithLifecycle()
+    val daysSinceLastConfession by planPrayersViewModel.daysSinceLastConfession.collectAsStateWithLifecycle()
+    val hasSeenDisclaimer by settingsViewModel.hasSeenDisclaimer.collectAsStateWithLifecycle()
     val selectedCount = selectedSins.size
 
     // Reset confession mode if we navigate away from MyList
@@ -129,19 +164,21 @@ fun AppNavigation(
 
     val isReadingModeActive = (currentRoute == Screen.MyList.route && isConfessionMode)
 
+    fun navigateToTab(route: String) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     fun handleTopBackClick() {
         when {
             isReadingModeActive -> myListViewModel.setConfessionMode(false)
             navController.previousBackStackEntry != null -> navController.popBackStack()
-            currentRoute != Screen.Examine.route -> {
-                navController.navigate(Screen.Examine.route) {
-                    popUpTo(navController.graph.findStartDestination().id) {
-                        saveState = true
-                    }
-                    launchSingleTop = true
-                    restoreState = true
-                }
-            }
+            currentRoute != Screen.Home.route -> navigateToTab(Screen.Home.route)
             else -> backDispatcher?.onBackPressed()
         }
     }
@@ -187,14 +224,19 @@ fun AppNavigation(
                     title = {
                         val titleText = when {
                             isReadingModeActive -> stringResource(R.string.confession_mode)
+                            currentRoute == Screen.Home.route -> stringResource(R.string.app_name)
                             currentRoute == Screen.Examine.route -> stringResource(R.string.tab_examine)
                             currentRoute == Screen.MyList.route -> stringResource(R.string.tab_my_list)
                             currentRoute == Screen.PlanPrayers.route -> stringResource(R.string.tab_plan_prayers)
+                            currentRoute == Screen.AssessmentOptions.route -> stringResource(R.string.assessment_title)
+                            currentRoute == Screen.AssessmentOverview.route -> stringResource(R.string.assessment_title)
+                            currentRoute == Screen.AssessmentQuestionnaire.route -> stringResource(R.string.assessment_title)
                             currentRoute == Screen.Settings.route -> stringResource(R.string.settings_title)
                             else -> stringResource(R.string.app_name)
                         }
                         val subtitleText = when {
                             isReadingModeActive -> stringResource(R.string.confession_mode_subtitle)
+                            currentRoute == Screen.Home.route -> stringResource(R.string.home_subtitle)
                             currentRoute == Screen.MyList.route && selectedCount > 0 -> {
                                 if (selectedCount == 1) {
                                     stringResource(R.string.selected_count_one)
@@ -364,32 +406,70 @@ fun AppNavigation(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Screen.Examine.route,
+            startDestination = Screen.Home.route,
             enterTransition = { fadeIn(animationSpec = tween(200)) },
             exitTransition = { fadeOut(animationSpec = tween(160)) },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            composable(Screen.Home.route) {
+                HomeScreen(
+                    selectedSinsCount = selectedCount,
+                    daysSinceLastConfession = daysSinceLastConfession,
+                    hasSeenDisclaimer = hasSeenDisclaimer,
+                    onMarkDisclaimerSeen = { settingsViewModel.markDisclaimerSeen() },
+                    onStartSelfAssessment = {
+                        navController.navigate(Screen.AssessmentOptions.route) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onOpenPrayers = { navigateToTab(Screen.PlanPrayers.route) },
+                    onOpenMyList = { navigateToTab(Screen.MyList.route) }
+                )
+            }
             composable(Screen.Examine.route) {
                 ExamineScreen(viewModel = examineViewModel)
             }
             composable(Screen.MyList.route) {
                 MyListScreen(
                     viewModel = myListViewModel,
-                    onExploreClick = {
-                        navController.navigate(Screen.Examine.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }
+                    onExploreClick = { navigateToTab(Screen.Examine.route) }
                 )
             }
             composable(Screen.PlanPrayers.route) {
                 PlanPrayersScreen(viewModel = planPrayersViewModel)
+            }
+            composable(Screen.AssessmentOptions.route) {
+                AssessmentOptionsScreen(
+                    viewModel = selfAssessmentViewModel,
+                    onContinueGuided = {
+                        navController.navigate(Screen.AssessmentOverview.route) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onContinueChecklist = { over18, married, servant ->
+                        examineViewModel.setGuideScope(over18, married, servant)
+                        navigateToTab(Screen.Examine.route)
+                    }
+                )
+            }
+            composable(Screen.AssessmentOverview.route) {
+                AssessmentOverviewScreen(
+                    viewModel = selfAssessmentViewModel,
+                    onStartPart = { part ->
+                        selfAssessmentViewModel.startNewSession(part)
+                        navController.navigate(Screen.AssessmentQuestionnaire.route) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+            composable(Screen.AssessmentQuestionnaire.route) {
+                AssessmentQuestionnaireScreen(
+                    viewModel = selfAssessmentViewModel,
+                    onFinishAssessment = { navigateToTab(Screen.MyList.route) }
+                )
             }
             composable(Screen.Settings.route) {
                 SettingsScreen(viewModel = settingsViewModel)

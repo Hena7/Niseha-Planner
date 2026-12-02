@@ -3,6 +3,7 @@
     <string name="app_name">የንስሐ ዕቅድ</string>
 
     <!-- Navigation & Common -->
+    <string name="tab_home">መነሻ</string>
     <string name="tab_examine">መመርመሪያ</string>
     <string name="tab_my_list">የእኔ ዝርዝር</string>
     <string name="tab_plan_prayers">ዕቅድ እና ጸሎት</string>
@@ -90,4 +91,60 @@
     <string name="unlock_button">መተግበሪያውን ክፈት</string>
     <string name="biometric_prompt_title">ማንነትዎን ያረጋግጡ</string>
     <string name="biometric_prompt_subtitle">የንስሐ ዕቅድ መተግበሪያውን ለመክፈት</string>
+
+    <!-- Home Hub & Disclaimer -->
+    <string name="home_subtitle">መንፈሳዊ ዝግጅት እና የንስሐ ዕቅድ</string>
+    <string name="home_prayers_title">የንስሐ ጸሎቶች</string>
+    <string name="home_prayers_desc">ከንስሐ በፊትና በኋላ የሚደረጉ ጸሎቶች፣ የቀኖና እና የዕቅድ ማስታወሻ</string>
+    <string name="home_assessment_title">የግል መመርመሪያ ጀምር</string>
+    <string name="home_assessment_desc">በተመራ መጠይቅ ወይም በዝርዝር ሁነታ ሕሊናዎን ይመርምሩ</string>
+    <string name="home_view_list_cta">የተመረጡ ኃጢአቶችን ይመልከቱ</string>
+    <string name="home_disclaimer_button">ማሳሰቢያ እና ምስጢራዊነት</string>
+    <string name="disclaimer_title">ማሳሰቢያ</string>
+    <string name="disclaimer_confidential">ሙሉ በሙሉ ምስጢራዊ</string>
+    <string name="disclaimer_body_privacy">ይህ መተግበሪያ ስም፣ ኢሜይል፣ አድራሻ ወይም ማንኛውንም የግል መረጃ አይሰበስብም፤ የኢንተርኔት ግንኙነትም አይጠቀምም። ሁሉም መረጃዎች በስልክዎ ላይ ብቻ ይቀመጣሉ።</string>
+    <string name="disclaimer_body_age">ይህ የንስሐ ዕቅድ መተግበሪያ ዕድሜያቸው ከ13 ዓመት በላይ ለሆኑ ተጠቃሚዎች የተዘጋጀ ነው።</string>
+    <string name="disclaimer_body_purpose">የዚህ መተግበሪያ ዓላማ ተነሳሒው ሰው ከንስሐ አባቱ ጋር ለሚያደርገው ንስሐ እንዲዘጋጅ ማገዝ ነው።</string>
+    <string name="disclaimer_body_priest">መተግበሪያው በምንም መልኩ ከካህን ፊት የሚደረገውን ንስሐና የሚሰጠውን የፍትሐት ጸሎት አይተካም።</string>
+    <string name="disclaimer_close">ዝጋ</string>
+
+    <!-- Self-Assessment Flow -->
+    <string name="assessment_title">የግል መመርመሪያ</string>
+    <string name="assessment_options_section">የመመርመሪያ አማራጮች</string>
+    <string name="assessment_option_guided">የተመራ መጠይቅ</string>
+    <string name="assessment_option_guided_desc">በአንድ ጊዜ አንድ ጥያቄ ከቅዱስ መጽሐፍ ማስረጃ ጋር</string>
+    <string name="assessment_option_checklist">ዝርዝር ሁነታ</string>
+    <string name="assessment_option_checklist_desc">ሁሉም ኃጢአቶች በአንድ ገጽ የሚታዩበት</string>
+    <string name="assessment_guide_section">የንስሐ መመሪያ መሠረት</string>
+    <string name="guide_over_18">ከ18 ዓመት በላይ ለሆኑ</string>
+    <string name="guide_over_18_desc">ዕድሜያቸው ከ18 ዓመት በላይ ለሆኑ ተጨማሪ መመሪያ</string>
+    <string name="guide_married">ለባለትዳሮች</string>
+    <string name="guide_married_desc">በትዳር ሕይወት ውስጥ ለሚኖሩ ተጨማሪ መመሪያ</string>
+    <string name="guide_servant">ለአገልጋዮች</string>
+    <string name="guide_servant_desc">በቤተ ክርስቲያን አገልግሎት ኃላፊነት ላላቸው ተጨማሪ መመሪያ</string>
+    <string name="action_next">ቀጣይ</string>
+    <string name="action_start">ጀምር</string>
+    <string name="action_previous">ቀዳሚ</string>
+    <string name="action_submit">አስገባ እና ዝርዝር እይ</string>
+    <string name="questionnaire_overview_title">መጠይቅ</string>
+    <string name="questionnaire_overview_desc">ይህ መመሪያ ራስን በጥልቀት ለመመርመር በሦስት ዋና ዋና ክፍሎች ተከፍሏል፦</string>
+    <string name="questionnaire_categories_header">ምድቦች</string>
+    <string name="part_1_title">ከእግዚአብሔር ጋር ያለው በደል</string>
+    <string name="part_2_title">ከባልንጀራ ጋር ያለው በደል</string>
+    <string name="part_3_title">ከራስ ጋር ያለው እና መንፈሳዊ ድክመቶች</string>
+    <string name="part_questions_count">%1$d ጥያቄዎች</string>
+    <string name="starting_with">መነሻ ክፍል</string>
+    <string name="starting_part_1">ክፍል 1፡ ከእግዚአብሔር ጋር ያለው በደል</string>
+    <string name="question_progress">ጥያቄ %1$d ከ %2$d</string>
+    <string name="related_to">የተያያዘ ርዕስ</string>
+    <string name="summarized_as">የንስሐ ማጠቃለያ</string>
+    <string name="decision_righteous_prefix">ይህን በደል አልሠራሁም</string>
+    <string name="decision_righteous_label">ንጹሕ ነኝ</string>
+    <string name="decision_repenting_prefix">ይህን በደል ፈጽሜአለሁ</string>
+    <string name="decision_repenting_label">ንስሐ እገባለሁ</string>
+    <string name="biblical_references">የቅዱስ መጽሐፍ ማስረጃዎች</string>
+    <string name="tap_reference_hint">ጥቅሱን ለማንበብ ይንኩ</string>
+    <string name="category_prefix">ምድብ፡ %1$s</string>
+    <string name="checklist_scope_filtered">በተመረጠው መመሪያ የተጣራ</string>
+    <string name="checklist_show_all">ሁሉንም አሳይ</string>
 </resources>

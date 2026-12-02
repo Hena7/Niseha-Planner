@@ -25,7 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.StickyNote2
+import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
@@ -166,7 +166,7 @@ fun SinCard(
 
                         if (sin.personalNote.isNotBlank()) {
                             Icon(
-                                imageVector = Icons.Outlined.StickyNote2,
+                                imageVector = Icons.AutoMirrored.Outlined.StickyNote2,
                                 contentDescription = stringResource(R.string.personal_note),
                                 tint = MaterialTheme.colorScheme.secondary,
                                 modifier = Modifier.size(16.dp)

@@ -43,6 +43,12 @@ class SettingsViewModel(
         initialValue = false
     )
 
+    val hasSeenDisclaimer: StateFlow<Boolean?> = userPreferencesRepository.hasSeenDisclaimer.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = null
+    )
+
     fun setBiometricEnabled(enabled: Boolean) {
         viewModelScope.launch {
             userPreferencesRepository.setBiometricEnabled(enabled)
@@ -70,6 +76,12 @@ class SettingsViewModel(
     fun setDynamicColorEnabled(enabled: Boolean) {
         viewModelScope.launch {
             userPreferencesRepository.setDynamicColorEnabled(enabled)
+        }
+    }
+
+    fun markDisclaimerSeen() {
+        viewModelScope.launch {
+            userPreferencesRepository.setHasSeenDisclaimer(true)
         }
     }
 }

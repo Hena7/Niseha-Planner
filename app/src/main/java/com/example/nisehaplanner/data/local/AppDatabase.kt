@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.nisehaplanner.data.local.dao.ConfessionHistoryDao
 import com.example.nisehaplanner.data.local.dao.PenanceNoteDao
@@ -21,7 +22,7 @@ import kotlinx.coroutines.sync.withLock
 
 @Database(
     entities = [SinItem::class, ConfessionHistory::class, PenanceNote::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -35,6 +36,15 @@ abstract class AppDatabase : RoomDatabase() {
         private var INSTANCE: AppDatabase? = null
         private val populationMutex = Mutex()
 
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE sin_items ADD COLUMN questionnairePart INTEGER NOT NULL DEFAULT 3")
+                db.execSQL("ALTER TABLE sin_items ADD COLUMN guideTag TEXT NOT NULL DEFAULT 'GENERAL'")
+                db.execSQL("ALTER TABLE sin_items ADD COLUMN relatedCommandmentAm TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE sin_items ADD COLUMN extraReferencesAm TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -42,6 +52,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "niseha_planner_db"
                 )
+                    .addMigrations(MIGRATION_1_2)
                     .addCallback(DatabaseCallback(context.applicationContext))
                     .build()
                 INSTANCE = instance
@@ -76,7 +87,11 @@ abstract class AppDatabase : RoomDatabase() {
                     val sins: List<SinItem> = Gson().fromJson(jsonString, type)
                     val sanitizedSins = sins.map {
                         it.copy(
-                            personalNote = it.personalNote ?: ""
+                            personalNote = it.personalNote ?: "",
+                            questionnairePart = if (it.questionnairePart in 1..3) it.questionnairePart else 3,
+                            guideTag = it.guideTag ?: "GENERAL",
+                            relatedCommandmentAm = it.relatedCommandmentAm ?: "",
+                            extraReferencesAm = it.extraReferencesAm ?: ""
                         )
                     }
                     if (sinDao.getSinCount() == 0) {
@@ -95,7 +110,11 @@ abstract class AppDatabase : RoomDatabase() {
                                     reflectionQuestionAm = sin.reflectionQuestionAm,
                                     explanationAm = sin.explanationAm,
                                     verseReferenceAm = sin.verseReferenceAm,
-                                    verseTextAm = sin.verseTextAm
+                                    verseTextAm = sin.verseTextAm,
+                                    questionnairePart = sin.questionnairePart,
+                                    guideTag = sin.guideTag,
+                                    relatedCommandmentAm = sin.relatedCommandmentAm,
+                                    extraReferencesAm = sin.extraReferencesAm
                                 )
                             }
                         }

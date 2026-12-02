@@ -15,6 +15,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.nisehaplanner.ui.assessment.SelfAssessmentViewModel
+import com.example.nisehaplanner.ui.assessment.SelfAssessmentViewModelFactory
 import com.example.nisehaplanner.ui.examine.ExamineViewModel
 import com.example.nisehaplanner.ui.examine.ExamineViewModelFactory
 import com.example.nisehaplanner.ui.lock.BiometricLockScreen
@@ -51,6 +53,10 @@ class MainActivity : AppCompatActivity() {
 
     private val settingsViewModel: SettingsViewModel by viewModels {
         SettingsViewModelFactory(userPreferencesRepository)
+    }
+
+    private val selfAssessmentViewModel: SelfAssessmentViewModel by viewModels {
+        SelfAssessmentViewModelFactory(repository)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -107,7 +113,8 @@ class MainActivity : AppCompatActivity() {
                         examineViewModel = examineViewModel,
                         myListViewModel = myListViewModel,
                         planPrayersViewModel = planPrayersViewModel,
-                        settingsViewModel = settingsViewModel
+                        settingsViewModel = settingsViewModel,
+                        selfAssessmentViewModel = selfAssessmentViewModel
                     )
                 }
             }

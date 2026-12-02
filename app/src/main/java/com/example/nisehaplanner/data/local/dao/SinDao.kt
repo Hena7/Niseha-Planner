@@ -45,7 +45,11 @@ interface SinDao {
             reflectionQuestionAm = :reflectionQuestionAm,
             explanationAm = :explanationAm,
             verseReferenceAm = :verseReferenceAm,
-            verseTextAm = :verseTextAm
+            verseTextAm = :verseTextAm,
+            questionnairePart = :questionnairePart,
+            guideTag = :guideTag,
+            relatedCommandmentAm = :relatedCommandmentAm,
+            extraReferencesAm = :extraReferencesAm
         WHERE id = :id AND isCustom = 0
     """)
     suspend fun updatePrepopulatedContent(
@@ -56,7 +60,11 @@ interface SinDao {
         reflectionQuestionAm: String,
         explanationAm: String,
         verseReferenceAm: String,
-        verseTextAm: String
+        verseTextAm: String,
+        questionnairePart: Int,
+        guideTag: String,
+        relatedCommandmentAm: String,
+        extraReferencesAm: String
     )
 
     @Query("UPDATE sin_items SET isSelected = 0, personalNote = '' WHERE isCustom = 0")

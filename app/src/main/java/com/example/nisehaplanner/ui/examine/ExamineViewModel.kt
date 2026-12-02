@@ -12,19 +12,37 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+data class GuideScope(
+    val over18: Boolean,
+    val married: Boolean,
+    val servant: Boolean
+)
+
 class ExamineViewModel(
     private val repository: PlannerRepository
 ) : ViewModel() {
 
     val searchQuery = MutableStateFlow("")
     val selectedCategoryId = MutableStateFlow(0) // 0 = All
+    val guideScope = MutableStateFlow<GuideScope?>(null)
 
     val sins: StateFlow<List<SinItem>> = combine(
         repository.allSins,
         searchQuery,
-        selectedCategoryId
-    ) { allSins, query, categoryId ->
+        selectedCategoryId,
+        guideScope
+    ) { allSins, query, categoryId, scope ->
         allSins.filter { sin ->
+            val matchesScope = if (scope == null || sin.isCustom) {
+                true
+            } else {
+                when (sin.guideTag) {
+                    "OVER_18" -> scope.over18
+                    "MARRIED" -> scope.married
+                    "SERVANT" -> scope.servant
+                    else -> true
+                }
+            }
             val matchesCategory = (categoryId == 0 || sin.categoryId == categoryId)
             val matchesQuery = if (query.isBlank()) {
                 true
@@ -35,7 +53,7 @@ class ExamineViewModel(
                         sin.verseReferenceAm.contains(query, ignoreCase = true) ||
                         sin.verseTextAm.contains(query, ignoreCase = true)
             }
-            matchesCategory && matchesQuery
+            matchesScope && matchesCategory && matchesQuery
         }
     }.stateIn(
         scope = viewModelScope,
@@ -49,6 +67,15 @@ class ExamineViewModel(
 
     fun onCategorySelected(categoryId: Int) {
         selectedCategoryId.value = categoryId
+    }
+
+    fun setGuideScope(over18: Boolean, married: Boolean, servant: Boolean) {
+        guideScope.value = GuideScope(over18 = over18, married = married, servant = servant)
+        selectedCategoryId.value = 0
+    }
+
+    fun clearGuideScope() {
+        guideScope.value = null
     }
 
     fun toggleSinSelection(sin: SinItem) {

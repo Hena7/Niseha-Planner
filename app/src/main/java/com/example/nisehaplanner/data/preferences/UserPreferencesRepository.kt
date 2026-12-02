@@ -22,6 +22,7 @@ class UserPreferencesRepository(private val context: Context) {
         val THEME_MODE = intPreferencesKey("theme_mode") // 0 = System, 1 = Light, 2 = Dark
         val DYNAMIC_COLOR_ENABLED = booleanPreferencesKey("dynamic_color_enabled")
         val REMINDER_ENABLED = booleanPreferencesKey("reminder_enabled")
+        val HAS_SEEN_DISCLAIMER = booleanPreferencesKey("has_seen_disclaimer")
     }
 
     val isBiometricEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -46,6 +47,10 @@ class UserPreferencesRepository(private val context: Context) {
 
     val isReminderEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.REMINDER_ENABLED] ?: false
+    }
+
+    val hasSeenDisclaimer: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.HAS_SEEN_DISCLAIMER] ?: false
     }
 
     suspend fun setBiometricEnabled(enabled: Boolean) {
@@ -81,6 +86,12 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun setReminderEnabled(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.REMINDER_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setHasSeenDisclaimer(seen: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.HAS_SEEN_DISCLAIMER] = seen
         }
     }
 }

@@ -16,5 +16,9 @@ data class SinItem(
     val verseTextAm: String,
     val isSelected: Boolean = false,
     val personalNote: String = "",
-    val isCustom: Boolean = false
+    val isCustom: Boolean = false,
+    val questionnairePart: Int = 3,
+    val guideTag: String = "GENERAL",
+    val relatedCommandmentAm: String = "",
+    val extraReferencesAm: String = ""
 )
