@@ -31,6 +31,12 @@ class SettingsViewModel(
         initialValue = 1.0f
     )
 
+    val themeMode: StateFlow<Int> = userPreferencesRepository.themeMode.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = 0
+    )
+
     val isDynamicColorEnabled: StateFlow<Boolean> = userPreferencesRepository.isDynamicColorEnabled.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -52,6 +58,12 @@ class SettingsViewModel(
     fun setFontScale(scale: Float) {
         viewModelScope.launch {
             userPreferencesRepository.setFontScale(scale)
+        }
+    }
+
+    fun setThemeMode(mode: Int) {
+        viewModelScope.launch {
+            userPreferencesRepository.setThemeMode(mode)
         }
     }
 

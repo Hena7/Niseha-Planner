@@ -64,6 +64,10 @@
     <string name="biometric_title">የባዮሜትሪክ/ፒን መቆለፊያ</string>
     <string name="biometric_desc">መተግበሪያውን ለመክፈት የጣት አሻራ ወይም የጣት/ፒን መቆለፊያ ይጠይቃል።</string>
     <string name="appearance">መልክ እና ቅርጸ-ቁምፊ</string>
+    <string name="theme_mode_title">የገጽታ ቀለም (Theme)</string>
+    <string name="theme_mode_system">የስርዓቱ (System)</string>
+    <string name="theme_mode_light">ብርሃን (Light)</string>
+    <string name="theme_mode_dark">ጨለማ (Dark)</string>
     <string name="font_size_title">የጽሑፍ መጠን</string>
     <string name="font_size_small">ትንሽ</string>
     <string name="font_size_normal">መደበኛ</string>

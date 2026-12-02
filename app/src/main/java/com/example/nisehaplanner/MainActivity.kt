@@ -58,6 +58,7 @@ class MainActivity : AppCompatActivity() {
             val isFlagSecureEnabled by settingsViewModel.isFlagSecureEnabled.collectAsStateWithLifecycle()
             val isBiometricEnabled by settingsViewModel.isBiometricEnabled.collectAsStateWithLifecycle()
             val fontScale by settingsViewModel.fontScale.collectAsStateWithLifecycle()
+            val themeMode by settingsViewModel.themeMode.collectAsStateWithLifecycle()
             val isDynamicColorEnabled by settingsViewModel.isDynamicColorEnabled.collectAsStateWithLifecycle()
 
             var isUnlocked by remember { mutableStateOf(!isBiometricEnabled) }
@@ -69,8 +70,14 @@ class MainActivity : AppCompatActivity() {
                 window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
             }
 
+            val useDarkTheme = when (themeMode) {
+                1 -> false // Force Light
+                2 -> true  // Force Dark
+                else -> isSystemInDarkTheme() // System default
+            }
+
             NisehaPlannerTheme(
-                darkTheme = isSystemInDarkTheme(),
+                darkTheme = useDarkTheme,
                 dynamicColor = isDynamicColorEnabled,
                 fontScale = fontScale
             ) {
