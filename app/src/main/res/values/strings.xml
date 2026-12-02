@@ -63,8 +63,12 @@
     <string name="penance_empty">ምንም የተመዘገበ ቀኖና የለም።</string>
 
     <string name="prayers_section_title">የንስሐ ጸሎቶች</string>
-    <string name="prayer_before_title">ከንስሐ በፊት የሚደረግ ጸሎት</string>
-    <string name="prayer_after_title">ከንስሐ በኋላ የሚደረግ ጸሎት</string>
+    <string name="prayers_list_desc">ከንስሐ በፊትና በኋላ የሚጸለዩ ጸሎቶች እና የንስሐ መዝሙራት</string>
+    <string name="prayer_menu_open">የጸሎቶች ዝርዝር</string>
+    <string name="prayer_previous">ቀዳሚ ጸሎት</string>
+    <string name="prayer_next">ቀጣይ ጸሎት</string>
+    <string name="prayer_before_title">ከንስሐ በፊት የሚጸለይ ጸሎት</string>
+    <string name="prayer_after_title">ከንስሐ በኋላ የሚጸለይ ጸሎት</string>
 
     <!-- Settings Screen -->
     <string name="settings_title">ማስተካከያዎች</string>
@@ -97,7 +101,7 @@
     <!-- Home Hub & Disclaimer -->
     <string name="home_subtitle">መንፈሳዊ ዝግጅት እና የንስሐ ዕቅድ</string>
     <string name="home_prayers_title">የንስሐ ጸሎቶች</string>
-    <string name="home_prayers_desc">ከንስሐ በፊትና በኋላ የሚደረጉ ጸሎቶች፣ የቀኖና እና የዕቅድ ማስታወሻ</string>
+    <string name="home_prayers_desc">ከንስሐ በፊትና በኋላ የሚጸለዩ ጸሎቶች እና የንስሐ መዝሙራት</string>
     <string name="home_assessment_title">የግል መመርመሪያ ጀምር</string>
     <string name="home_assessment_desc">በተመራ መጠይቅ ወይም በዝርዝር ሁነታ ሕሊናዎን ይመርምሩ</string>
     <string name="home_view_list_cta">የተመረጡ ኃጢአቶችን ይመልከቱ</string>

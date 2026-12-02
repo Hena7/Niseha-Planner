@@ -5,15 +5,9 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,15 +20,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.EventAvailable
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -47,7 +37,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,30 +51,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.R
+import com.example.nisehaplanner.data.prayers.ConfessionalPrayersCatalog
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-const val BEFORE_CONFESSION_PRAYER = """አምላኬና ፈጣሪዬ እግዚአብሔር ሆይ! በፊቴ የተከፈተውን የኃጢአቴን መዝገብ አይተህ እንዳትፈርደብኝ፥ በፍጹም ልቤና በንስሐ ትሕትና ወደ አንተ እቀርባለሁ።
-
-አቤቱ! የበደልኩህን በደል ሁሉ ይቅር ትል ዘንድ፥ በሐሳብ፥ በቃል፥ በግብርም የሠራሁትን ኃጢአት አምኜ እንድናገር አእምሮዬን አብራልኝ። የልቤን ፍርሃትና ድንጋጤ አስወግደህ፥ በንስሐ አባቴ ፊት እውነተኛውን የሕይወት ቃል እንድናገር አብቃኝ።
-
-አቤቱ አምላኬ ሆይ! ይቅር ባይና መሐሪ እግዚአብሔር ነህና፥ እንደ ቸርነትህ ብዛት ኃጢአቴን ደምስስልኝ፤ ንጹሕ ልብንም ፍጠርልኝ፥ የተሰበረውን መንፈሴንም አድስልኝ። አሜን።"""
-
-const val AFTER_CONFESSION_PRAYER = """አቤቱ ቸሩ አምላኬ ሆይ! ከከበደኝ የኃጢአት ዕዳና እስራት ስለፈታኸኝ፥ ስምህን አከብራለሁ፥ አመሰግናለሁም።
-
-በንስሐ አባቴ በኩል የሰጠኸኝን የቀኖና ትእዛዝ በትዕግሥትና በፍቅር እንድፈጽም ኃይልንና ብርሃንን ስጠኝ። ከዛሬ ጀምሬ ወደ ቀደመው በደሌና ኃጢአቴ እንዳልመለስ፥ በቅዱስ መንፈስህ ጠብቀኝ።
-
-የሕይወቴን ዘመን ሁሉ ለአንተ ክብር፥ ለባልንጀራዬ ፍቅር፥ ለነፍሴም ድኅነት እንድኖር አብቃኝ። የቅዱሳን አምላክ እግዚአብሔር ሆይ! ምስጋናህ ለዘላለም ይሁን። አሜን።"""
-
 @Composable
 fun PlanPrayersScreen(
     viewModel: PlanPrayersViewModel,
+    onOpenPrayer: (String) -> Unit,
     onProtectAction: (() -> Unit) -> Unit = { it() },
     modifier: Modifier = Modifier
 ) {
@@ -96,8 +73,6 @@ fun PlanPrayersScreen(
     val isReminderEnabled by viewModel.isReminderEnabled.collectAsStateWithLifecycle()
 
     var newPenanceTitle by remember { mutableStateOf("") }
-    var isBeforePrayerExpanded by remember { mutableStateOf(false) }
-    var isAfterPrayerExpanded by remember { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -356,105 +331,41 @@ fun PlanPrayersScreen(
             )
         }
 
-        // Before Confession Prayer Card
+        // Prayers List Card (All 9 Amharic Confessional Prayers & Psalms)
         item {
-            PrayerCard(
-                title = stringResource(R.string.prayer_before_title),
-                prayerText = BEFORE_CONFESSION_PRAYER,
-                isExpanded = isBeforePrayerExpanded,
-                onToggleExpand = { isBeforePrayerExpanded = !isBeforePrayerExpanded }
-            )
-        }
-
-        // After Confession Prayer Card
-        item {
-            PrayerCard(
-                title = stringResource(R.string.prayer_after_title),
-                prayerText = AFTER_CONFESSION_PRAYER,
-                isExpanded = isAfterPrayerExpanded,
-                onToggleExpand = { isAfterPrayerExpanded = !isAfterPrayerExpanded }
-            )
-        }
-    }
-}
-
-@Composable
-fun PrayerCard(
-    title: String,
-    prayerText: String,
-    isExpanded: Boolean,
-    onToggleExpand: () -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onToggleExpand() }
-                .padding(16.dp)
-        ) {
-            Row(
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.MenuBook,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-
-                IconButton(
-                    onClick = onToggleExpand,
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
-                Column(modifier = Modifier.padding(top = 12.dp)) {
-                    HorizontalDivider(
-                        thickness = 0.75.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = prayerText,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 15.sp,
-                            lineHeight = 1.75.em
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    val prayers = ConfessionalPrayersCatalog.prayers
+                    prayers.forEachIndexed { index, prayer ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onOpenPrayer(prayer.id) }
+                                .padding(horizontal = 18.dp, vertical = 15.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = prayer.titleAm,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        if (index < prayers.lastIndex) {
+                            HorizontalDivider(
+                                thickness = 0.6.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant
+                            )
+                        }
+                    }
                 }
             }
         }
