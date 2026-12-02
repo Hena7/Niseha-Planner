@@ -6,13 +6,16 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.nisehaplanner.data.local.entity.ConfessionHistory
 import com.example.nisehaplanner.data.local.entity.PenanceNote
+import com.example.nisehaplanner.data.preferences.ReminderSchedule
 import com.example.nisehaplanner.data.repository.PlannerRepository
+import com.example.nisehaplanner.worker.ReminderType
 import com.example.nisehaplanner.worker.ReminderWorker
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
 class PlanPrayersViewModel(
@@ -42,11 +45,29 @@ class PlanPrayersViewModel(
         initialValue = emptyList()
     )
 
-    val isReminderEnabled: StateFlow<Boolean> = repository.userPreferencesRepository.isReminderEnabled.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = false
-    )
+    val confessionReminder: StateFlow<ReminderSchedule> =
+        repository.userPreferencesRepository.confessionReminder.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = ReminderSchedule(
+                enabled = false,
+                dayOfWeek = Calendar.SATURDAY,
+                hour = 9,
+                minute = 0
+            )
+        )
+
+    val prayerReminder: StateFlow<ReminderSchedule> =
+        repository.userPreferencesRepository.prayerReminder.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = ReminderSchedule(
+                enabled = false,
+                dayOfWeek = 0,
+                hour = 6,
+                minute = 0
+            )
+        )
 
     fun addPenanceNote(titleAm: String) {
         if (titleAm.isBlank()) return
@@ -67,13 +88,20 @@ class PlanPrayersViewModel(
         }
     }
 
-    fun setReminderEnabled(enabled: Boolean, context: Context) {
+    fun updateReminderSchedule(
+        type: ReminderType,
+        schedule: ReminderSchedule,
+        context: Context
+    ) {
         viewModelScope.launch {
-            repository.userPreferencesRepository.setReminderEnabled(enabled)
-            if (enabled) {
-                ReminderWorker.scheduleWeeklyReminder(context)
+            when (type) {
+                ReminderType.CONFESSION -> repository.userPreferencesRepository.setConfessionReminder(schedule)
+                ReminderType.PRAYER -> repository.userPreferencesRepository.setPrayerReminder(schedule)
+            }
+            if (schedule.enabled) {
+                ReminderWorker.scheduleReminder(context, type, schedule)
             } else {
-                ReminderWorker.cancelWeeklyReminder(context)
+                ReminderWorker.cancelReminder(context, type)
             }
         }
     }

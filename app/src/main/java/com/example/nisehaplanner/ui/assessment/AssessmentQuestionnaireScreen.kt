@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.R
+import com.example.nisehaplanner.data.bible.BibleVersesCatalog
 import com.example.nisehaplanner.ui.components.PersonalNoteDialog
 import com.example.nisehaplanner.ui.components.QuoteCard
 import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
@@ -384,12 +385,20 @@ fun AssessmentQuestionnaireScreen(
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically()
                 ) {
+                    val activeRef = selectedRefLabel ?: currentSin.verseReferenceAm
+                    val activeVerseText = BibleVersesCatalog.resolveVerseText(activeRef, currentSin)
                     Column(modifier = Modifier.padding(top = 10.dp)) {
-                        if (currentSin.verseTextAm.isNotBlank()) {
-                            QuoteCard(
-                                verseTextAm = currentSin.verseTextAm,
-                                verseReferenceAm = selectedRefLabel ?: currentSin.verseReferenceAm
-                            )
+                        if (activeVerseText.isNotBlank()) {
+                            AnimatedContent(
+                                targetState = Pair(activeRef, activeVerseText),
+                                transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(120)) },
+                                label = "verse_content_transition"
+                            ) { (refLabel, verseBody) ->
+                                QuoteCard(
+                                    verseTextAm = verseBody,
+                                    verseReferenceAm = refLabel
+                                )
+                            }
                         }
                         if (currentSin.explanationAm.isNotBlank()) {
                             Spacer(modifier = Modifier.height(10.dp))
