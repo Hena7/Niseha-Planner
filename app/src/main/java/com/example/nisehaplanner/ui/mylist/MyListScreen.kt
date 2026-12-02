@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.R
+import com.example.nisehaplanner.data.local.entity.SinItem
 import com.example.nisehaplanner.ui.components.AddCustomSinDialog
 import com.example.nisehaplanner.ui.components.SinCard
 
@@ -67,6 +68,7 @@ fun MyListScreen(
 
     var showAddCustomDialog by remember { mutableStateOf(false) }
     var showWipeConfirmDialog by remember { mutableStateOf(false) }
+    var pendingDeselectSin by remember { mutableStateOf<SinItem?>(null) }
 
     BackHandler(enabled = isConfessionMode) {
         viewModel.setConfessionMode(false)
@@ -114,6 +116,46 @@ fun MyListScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showWipeConfirmDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
+
+    pendingDeselectSin?.let { targetSin ->
+        AlertDialog(
+            onDismissRequest = { pendingDeselectSin = null },
+            shape = RoundedCornerShape(24.dp),
+            title = {
+                Text(
+                    text = stringResource(R.string.confirm_deselect_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.confirm_deselect_message, targetSin.titleAm),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                Button(
+                    shape = RoundedCornerShape(50),
+                    onClick = {
+                        viewModel.toggleSinSelection(targetSin)
+                        pendingDeselectSin = null
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    )
+                ) {
+                    Text(stringResource(R.string.confirm_deselect_button))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeselectSin = null }) {
                     Text(stringResource(R.string.cancel))
                 }
             }
@@ -329,7 +371,7 @@ fun MyListScreen(
                     items(selectedSins, key = { it.id }) { sin ->
                         SinCard(
                             sin = sin,
-                            onToggleSelect = { viewModel.toggleSinSelection(sin) },
+                            onToggleSelect = { pendingDeselectSin = sin },
                             onUpdateNote = { note -> viewModel.updatePersonalNote(sin.id, note) },
                             onProtectAction = onProtectAction
                         )

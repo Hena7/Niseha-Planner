@@ -43,6 +43,9 @@
     <string name="confirm_wipe_title">ንስሐ ተፈጽሟል?</string>
     <string name="confirm_wipe_message">ይህ እርምጃ ሁሉንም የተመረጡ ኃጢአቶች፣ የተጨመሩ ማስታወሻዎችን እና የግል ኃጢአቶችን ያጸዳል። የዛሬው ቀን የንስሐ ቀን ሆኖ ይመዘገባል። እርግጠኛ ነዎት?</string>
     <string name="confirm_wipe_button">አጽዳ እና መዝግብ</string>
+    <string name="confirm_deselect_title">ከዝርዝሩ ይነሣ?</string>
+    <string name="confirm_deselect_message">«%1$s» ከተመረጡ ኃጢአቶች ዝርዝር ውስጥ ለማስወገድ እርግጠኛ ነዎት?</string>
+    <string name="confirm_deselect_button">አስወግድ</string>
 
     <!-- Plan & Prayers Screen -->
     <string name="days_since_title">ከመጨረሻው ንስሐ በኋላ</string>
