@@ -14,6 +14,9 @@ interface PenanceNoteDao {
     @Query("SELECT * FROM penance_notes ORDER BY isCompleted ASC, createdAt DESC")
     fun getAllPenanceNotes(): Flow<List<PenanceNote>>
 
+    @Query("SELECT * FROM penance_notes ORDER BY isCompleted ASC, createdAt DESC")
+    suspend fun getAllOnce(): List<PenanceNote>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(penanceNote: PenanceNote): Long
 
@@ -25,4 +28,7 @@ interface PenanceNoteDao {
 
     @Query("UPDATE penance_notes SET isCompleted = :isCompleted WHERE id = :id")
     suspend fun updateCompletionStatus(id: Int, isCompleted: Boolean)
+
+    @Query("DELETE FROM penance_notes")
+    suspend fun deleteAll()
 }

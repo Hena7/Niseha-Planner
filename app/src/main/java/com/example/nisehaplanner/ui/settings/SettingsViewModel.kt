@@ -4,20 +4,26 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.nisehaplanner.data.preferences.UserPreferencesRepository
+import com.example.nisehaplanner.data.repository.PlannerRepository
+import com.example.nisehaplanner.data.security.SecurityManager
+import com.example.nisehaplanner.data.security.UnlockResult
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val securityManager: SecurityManager,
+    private val repository: PlannerRepository
 ) : ViewModel() {
 
-    val isBiometricEnabled: StateFlow<Boolean> = userPreferencesRepository.isBiometricEnabled.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = false
-    )
+    val hasPasswordSet: StateFlow<Boolean> = securityManager.hasPasswordSet
+    val isBiometricEnabled: StateFlow<Boolean> = securityManager.isBiometricEnabled
+    val isSessionUnlocked: StateFlow<Boolean> = securityManager.isSessionUnlocked
+    val failedAttempts: StateFlow<Int> = securityManager.failedAttempts
+    val cooldownEndEpochMillis: StateFlow<Long> = securityManager.cooldownEndEpochMillis
+    val requiresSecuritySetupRedirect: StateFlow<Boolean> = securityManager.requiresSecuritySetupRedirect
 
     val isFlagSecureEnabled: StateFlow<Boolean> = userPreferencesRepository.isFlagSecureEnabled.stateIn(
         scope = viewModelScope,
@@ -49,10 +55,41 @@ class SettingsViewModel(
         initialValue = null
     )
 
+    fun setupPassword(password: String): Boolean {
+        return securityManager.setupPassword(password)
+    }
+
     fun setBiometricEnabled(enabled: Boolean) {
+        securityManager.setBiometricEnabled(enabled)
+    }
+
+    fun verifyAndUnlock(password: String): UnlockResult {
+        return securityManager.verifyAndUnlock(password)
+    }
+
+    fun unlockWithBiometric(): Boolean {
+        return securityManager.unlockWithBiometric()
+    }
+
+    fun changePassword(currentPassword: String, newPassword: String): UnlockResult {
+        return securityManager.changePassword(currentPassword, newPassword)
+    }
+
+    fun clearExpiredCooldown() {
+        securityManager.clearExpiredCooldown()
+    }
+
+    fun wipeAllDataAndResetSecurity(onComplete: () -> Unit = {}) {
         viewModelScope.launch {
-            userPreferencesRepository.setBiometricEnabled(enabled)
+            securityManager.wipeAllDataAndResetSecurity {
+                repository.clearPlaintextDatabaseTables()
+            }
+            onComplete()
         }
+    }
+
+    fun consumeSecuritySetupRedirect() {
+        securityManager.consumeSecuritySetupRedirect()
     }
 
     fun setFlagSecureEnabled(enabled: Boolean) {
@@ -87,10 +124,12 @@ class SettingsViewModel(
 }
 
 class SettingsViewModelFactory(
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val securityManager: SecurityManager,
+    private val repository: PlannerRepository
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        return SettingsViewModel(userPreferencesRepository) as T
+        return SettingsViewModel(userPreferencesRepository, securityManager, repository) as T
     }
 }

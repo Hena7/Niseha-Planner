@@ -63,6 +63,7 @@ val categories = listOf(
 @Composable
 fun ExamineScreen(
     viewModel: ExamineViewModel,
+    onProtectAction: (() -> Unit) -> Unit = { it() },
     modifier: Modifier = Modifier
 ) {
     val sins by viewModel.sins.collectAsStateWithLifecycle()
@@ -265,7 +266,8 @@ fun ExamineScreen(
                     SinCard(
                         sin = sin,
                         onToggleSelect = { viewModel.toggleSinSelection(sin) },
-                        onUpdateNote = { note -> viewModel.updatePersonalNote(sin.id, note) }
+                        onUpdateNote = { note -> viewModel.updatePersonalNote(sin.id, note) },
+                        onProtectAction = onProtectAction
                     )
                 }
             }

@@ -1,6 +1,7 @@
 package com.example.nisehaplanner.ui.settings
 
 import android.os.Build
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -18,45 +19,90 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.FormatSize
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.R
+import com.example.nisehaplanner.data.security.CryptoEngine
+import com.example.nisehaplanner.data.security.UnlockResult
+import com.example.nisehaplanner.ui.lock.BiometricHelper
+import com.example.nisehaplanner.ui.lock.PasswordRuleRow
+import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
+import kotlin.math.ceil
 
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
+    onOpenSecuritySetup: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val hasPasswordSet by viewModel.hasPasswordSet.collectAsStateWithLifecycle()
     val isBiometricEnabled by viewModel.isBiometricEnabled.collectAsStateWithLifecycle()
-    val isFlagSecureEnabled by viewModel.isFlagSecureEnabled.collectAsStateWithLifecycle()
     val fontScale by viewModel.fontScale.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val isDynamicColorEnabled by viewModel.isDynamicColorEnabled.collectAsStateWithLifecycle()
+
+    val canUseBiometrics = remember { BiometricHelper.isBiometricAvailable(context) }
+    var showChangePasswordDialog by remember { mutableStateOf(false) }
+
+    if (showChangePasswordDialog) {
+        ChangePasswordDialog(
+            onDismiss = { showChangePasswordDialog = false },
+            onChangePassword = { current, newPass ->
+                viewModel.changePassword(current, newPass)
+            },
+            onPasswordChanged = {
+                showChangePasswordDialog = false
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.password_changed_toast),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        )
+    }
 
     LazyColumn(
         modifier = modifier
@@ -76,24 +122,120 @@ fun SettingsScreen(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column {
-                    SettingsSwitchRow(
-                        icon = Icons.Rounded.Security,
-                        title = stringResource(R.string.flag_secure_title),
-                        subtitle = stringResource(R.string.flag_secure_desc),
-                        checked = isFlagSecureEnabled,
-                        onCheckedChange = { viewModel.setFlagSecureEnabled(it) }
-                    )
+                    // Password Setup / Change Row
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                if (hasPasswordSet) {
+                                    showChangePasswordDialog = true
+                                } else {
+                                    onOpenSecuritySetup()
+                                }
+                            }
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        SettingsIconBadge(icon = Icons.Rounded.Key)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp)
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    if (hasPasswordSet) R.string.change_password_title else R.string.setup_password_title
+                                ),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = stringResource(
+                                    if (hasPasswordSet) R.string.password_set_status else R.string.password_not_set_status
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         thickness = 0.75.dp,
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
                     )
+
+                    // Biometric Unlock Toggle Row
+                    val biometricSubtitle = when {
+                        !hasPasswordSet -> stringResource(R.string.biometric_requires_password)
+                        !canUseBiometrics -> stringResource(R.string.biometric_unavailable)
+                        else -> stringResource(R.string.biometric_desc)
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = !hasPasswordSet) {
+                                onOpenSecuritySetup()
+                            }
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        SettingsIconBadge(icon = Icons.Rounded.Fingerprint)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 10.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.biometric_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = biometricSubtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = hasPasswordSet && canUseBiometrics && isBiometricEnabled,
+                            enabled = hasPasswordSet && canUseBiometrics,
+                            onCheckedChange = { enable ->
+                                if (enable) {
+                                    BiometricHelper.showBiometricPrompt(
+                                        context = context,
+                                        onSucceeded = { viewModel.setBiometricEnabled(true) }
+                                    )
+                                } else {
+                                    viewModel.setBiometricEnabled(false)
+                                }
+                            }
+                        )
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        thickness = 0.75.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                    )
+
+                    // FLAG_SECURE (Always Enabled)
                     SettingsSwitchRow(
-                        icon = Icons.Rounded.Fingerprint,
-                        title = stringResource(R.string.biometric_title),
-                        subtitle = stringResource(R.string.biometric_desc),
-                        checked = isBiometricEnabled,
-                        onCheckedChange = { viewModel.setBiometricEnabled(it) }
+                        icon = Icons.Rounded.Security,
+                        title = stringResource(R.string.flag_secure_title),
+                        subtitle = stringResource(R.string.flag_secure_always_on),
+                        checked = true,
+                        enabled = false,
+                        onCheckedChange = {}
                     )
                 }
             }
@@ -163,6 +305,7 @@ fun SettingsScreen(
                             title = stringResource(R.string.dynamic_color_title),
                             subtitle = null,
                             checked = isDynamicColorEnabled,
+                            enabled = true,
                             onCheckedChange = { viewModel.setDynamicColorEnabled(it) }
                         )
                     }
@@ -226,6 +369,143 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun ChangePasswordDialog(
+    onDismiss: () -> Unit,
+    onChangePassword: (current: String, newPassword: String) -> UnlockResult,
+    onPasswordChanged: () -> Unit
+) {
+    val context = LocalContext.current
+    val isDark = LocalIsDarkTheme.current
+
+    var currentPassword by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+    var showPasswords by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    val isLengthValid = CryptoEngine.isValidPassword(newPassword)
+    val isMatchValid = newPassword.isNotEmpty() && newPassword == confirmPassword
+    val canSubmit = currentPassword.isNotEmpty() && isLengthValid && isMatchValid
+
+    val visualTransformation = if (showPasswords) {
+        VisualTransformation.None
+    } else {
+        PasswordVisualTransformation()
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(24.dp),
+        title = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.change_password_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                IconButton(onClick = { showPasswords = !showPasswords }) {
+                    Icon(
+                        imageVector = if (showPasswords) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                        contentDescription = null
+                    )
+                }
+            }
+        },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = currentPassword,
+                    onValueChange = { if (it.length <= CryptoEngine.MAX_PASSWORD_LENGTH) currentPassword = it },
+                    label = { Text(stringResource(R.string.current_password_label)) },
+                    visualTransformation = visualTransformation,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    shape = RoundedCornerShape(12.dp),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = newPassword,
+                    onValueChange = { if (it.length <= CryptoEngine.MAX_PASSWORD_LENGTH) newPassword = it },
+                    label = { Text(stringResource(R.string.new_password_label)) },
+                    visualTransformation = visualTransformation,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    shape = RoundedCornerShape(12.dp),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = confirmPassword,
+                    onValueChange = { if (it.length <= CryptoEngine.MAX_PASSWORD_LENGTH) confirmPassword = it },
+                    label = { Text(stringResource(R.string.confirm_password_label)) },
+                    visualTransformation = visualTransformation,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    shape = RoundedCornerShape(12.dp),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                PasswordRuleRow(
+                    text = stringResource(R.string.password_rule_length),
+                    satisfied = isLengthValid,
+                    isDark = isDark
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                PasswordRuleRow(
+                    text = stringResource(R.string.password_rule_match),
+                    satisfied = isMatchValid,
+                    isDark = isDark
+                )
+                if (errorMessage != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = errorMessage!!,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                shape = RoundedCornerShape(50),
+                enabled = canSubmit,
+                onClick = {
+                    when (val result = onChangePassword(currentPassword, newPassword)) {
+                        is UnlockResult.Success -> onPasswordChanged()
+                        is UnlockResult.InvalidPassword -> {
+                            errorMessage = context.getString(
+                                R.string.wrong_password_attempts,
+                                result.remainingAttempts
+                            )
+                        }
+                        is UnlockResult.CooldownActive -> {
+                            val sec = ceil(
+                                (result.cooldownEndEpochMillis - System.currentTimeMillis()).coerceAtLeast(0L) / 1000.0
+                            ).toInt()
+                            errorMessage = context.getString(R.string.cooldown_message, sec)
+                        }
+                    }
+                }
+            ) {
+                Text(stringResource(R.string.save_password_button))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
+    )
+}
+
+@Composable
 private fun SettingsSectionTitle(title: String) {
     Text(
         text = title,
@@ -237,25 +517,30 @@ private fun SettingsSectionTitle(title: String) {
 }
 
 @Composable
+private fun SettingsIconBadge(icon: ImageVector) {
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+        modifier = Modifier.size(38.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
 private fun SettingsRowHeader(
     icon: ImageVector,
     title: String
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-            modifier = Modifier.size(36.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
+        SettingsIconBadge(icon = icon)
         Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = title,
@@ -271,6 +556,7 @@ private fun SettingsSwitchRow(
     title: String,
     subtitle: String?,
     checked: Boolean,
+    enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
     Row(
@@ -279,20 +565,7 @@ private fun SettingsSwitchRow(
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-            modifier = Modifier.size(38.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
+        SettingsIconBadge(icon = icon)
         Spacer(modifier = Modifier.width(12.dp))
         Column(
             modifier = Modifier
@@ -315,6 +588,7 @@ private fun SettingsSwitchRow(
         }
         Switch(
             checked = checked,
+            enabled = enabled,
             onCheckedChange = onCheckedChange
         )
     }

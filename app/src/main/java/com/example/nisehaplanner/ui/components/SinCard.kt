@@ -60,6 +60,7 @@ fun SinCard(
     sin: SinItem,
     onToggleSelect: () -> Unit,
     onUpdateNote: (String) -> Unit,
+    onProtectAction: (() -> Unit) -> Unit = { it() },
     modifier: Modifier = Modifier
 ) {
     var isExpanded by remember { mutableStateOf(false) }
@@ -132,7 +133,7 @@ fun SinCard(
                             },
                             shape = CircleShape
                         )
-                        .clickable { onToggleSelect() },
+                        .clickable { onProtectAction { onToggleSelect() } },
                     contentAlignment = Alignment.Center
                 ) {
                     if (sin.isSelected) {
@@ -276,7 +277,7 @@ fun SinCard(
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
-                                IconButton(onClick = { showNoteDialog = true }) {
+                                IconButton(onClick = { onProtectAction { showNoteDialog = true } }) {
                                     Icon(
                                         imageVector = Icons.Rounded.Edit,
                                         contentDescription = stringResource(R.string.edit_note),
@@ -287,7 +288,7 @@ fun SinCard(
                         }
                     } else {
                         FilledTonalButton(
-                            onClick = { showNoteDialog = true },
+                            onClick = { onProtectAction { showNoteDialog = true } },
                             shape = RoundedCornerShape(50),
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                             modifier = Modifier.align(Alignment.End)

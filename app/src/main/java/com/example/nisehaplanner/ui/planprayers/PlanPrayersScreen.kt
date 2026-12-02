@@ -86,6 +86,7 @@ const val AFTER_CONFESSION_PRAYER = """አቤቱ ቸሩ አምላኬ ሆይ! ከ
 @Composable
 fun PlanPrayersScreen(
     viewModel: PlanPrayersViewModel,
+    onProtectAction: (() -> Unit) -> Unit = { it() },
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -290,8 +291,11 @@ fun PlanPrayersScreen(
                 FilledTonalIconButton(
                     onClick = {
                         if (newPenanceTitle.isNotBlank()) {
-                            viewModel.addPenanceNote(newPenanceTitle.trim())
-                            newPenanceTitle = ""
+                            val titleToSave = newPenanceTitle.trim()
+                            onProtectAction {
+                                viewModel.addPenanceNote(titleToSave)
+                                newPenanceTitle = ""
+                            }
                         }
                     },
                     modifier = Modifier.size(48.dp),

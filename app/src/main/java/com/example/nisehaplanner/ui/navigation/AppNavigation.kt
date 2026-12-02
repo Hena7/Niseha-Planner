@@ -1,9 +1,11 @@
 package com.example.nisehaplanner.ui.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -38,12 +40,16 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -65,6 +71,7 @@ import com.example.nisehaplanner.ui.assessment.SelfAssessmentViewModel
 import com.example.nisehaplanner.ui.examine.ExamineScreen
 import com.example.nisehaplanner.ui.examine.ExamineViewModel
 import com.example.nisehaplanner.ui.home.HomeScreen
+import com.example.nisehaplanner.ui.lock.SecuritySetupScreen
 import com.example.nisehaplanner.ui.mylist.MyListScreen
 import com.example.nisehaplanner.ui.mylist.MyListViewModel
 import com.example.nisehaplanner.ui.planprayers.PlanPrayersScreen
@@ -153,16 +160,13 @@ fun AppNavigation(
     val selectedSins by myListViewModel.selectedSins.collectAsStateWithLifecycle()
     val daysSinceLastConfession by planPrayersViewModel.daysSinceLastConfession.collectAsStateWithLifecycle()
     val hasSeenDisclaimer by settingsViewModel.hasSeenDisclaimer.collectAsStateWithLifecycle()
+    val hasPasswordSet by settingsViewModel.hasPasswordSet.collectAsStateWithLifecycle()
+    val requiresSecuritySetupRedirect by settingsViewModel.requiresSecuritySetupRedirect.collectAsStateWithLifecycle()
     val selectedCount = selectedSins.size
 
-    // Reset confession mode if we navigate away from MyList
-    LaunchedEffect(currentRoute) {
-        if (currentRoute != Screen.MyList.route && isConfessionMode) {
-            myListViewModel.setConfessionMode(false)
-        }
-    }
-
-    val isReadingModeActive = (currentRoute == Screen.MyList.route && isConfessionMode)
+    var showSecuritySetupOverlay by remember { mutableStateOf(false) }
+    var isJitTriggered by remember { mutableStateOf(false) }
+    var pendingProtectedAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     fun navigateToTab(route: String) {
         navController.navigate(route) {
@@ -174,8 +178,48 @@ fun AppNavigation(
         }
     }
 
+    fun runProtectedAction(action: () -> Unit) {
+        if (hasPasswordSet) {
+            action()
+        } else {
+            pendingProtectedAction = action
+            isJitTriggered = true
+            showSecuritySetupOverlay = true
+        }
+    }
+
+    LaunchedEffect(requiresSecuritySetupRedirect) {
+        if (requiresSecuritySetupRedirect) {
+            settingsViewModel.consumeSecuritySetupRedirect()
+            navigateToTab(Screen.Home.route)
+            pendingProtectedAction = null
+            isJitTriggered = false
+            showSecuritySetupOverlay = true
+        }
+    }
+
+    BackHandler(enabled = showSecuritySetupOverlay) {
+        showSecuritySetupOverlay = false
+        pendingProtectedAction = null
+        isJitTriggered = false
+    }
+
+    // Reset confession mode if we navigate away from MyList
+    LaunchedEffect(currentRoute) {
+        if (currentRoute != Screen.MyList.route && isConfessionMode) {
+            myListViewModel.setConfessionMode(false)
+        }
+    }
+
+    val isReadingModeActive = (currentRoute == Screen.MyList.route && isConfessionMode)
+
     fun handleTopBackClick() {
         when {
+            showSecuritySetupOverlay -> {
+                showSecuritySetupOverlay = false
+                pendingProtectedAction = null
+                isJitTriggered = false
+            }
             isReadingModeActive -> myListViewModel.setConfessionMode(false)
             navController.previousBackStackEntry != null -> navController.popBackStack()
             currentRoute != Screen.Home.route -> navigateToTab(Screen.Home.route)
@@ -223,6 +267,7 @@ fun AppNavigation(
                     },
                     title = {
                         val titleText = when {
+                            showSecuritySetupOverlay -> stringResource(R.string.security_setup_title)
                             isReadingModeActive -> stringResource(R.string.confession_mode)
                             currentRoute == Screen.Home.route -> stringResource(R.string.app_name)
                             currentRoute == Screen.Examine.route -> stringResource(R.string.tab_examine)
@@ -235,6 +280,7 @@ fun AppNavigation(
                             else -> stringResource(R.string.app_name)
                         }
                         val subtitleText = when {
+                            showSecuritySetupOverlay -> stringResource(R.string.app_name)
                             isReadingModeActive -> stringResource(R.string.confession_mode_subtitle)
                             currentRoute == Screen.Home.route -> stringResource(R.string.home_subtitle)
                             currentRoute == Screen.MyList.route && selectedCount > 0 -> {
@@ -272,7 +318,9 @@ fun AppNavigation(
                         }
                     },
                     actions = {
-                        if (isReadingModeActive) {
+                        if (showSecuritySetupOverlay) {
+                            // No extra top-bar actions during security setup
+                        } else if (isReadingModeActive) {
                             FilledTonalButton(
                                 onClick = { myListViewModel.setConfessionMode(false) },
                                 shape = RoundedCornerShape(50),
@@ -330,7 +378,7 @@ fun AppNavigation(
             }
         },
         bottomBar = {
-            if (!isReadingModeActive && currentRoute in bottomNavScreens.map { it.route }) {
+            if (!showSecuritySetupOverlay && !isReadingModeActive && currentRoute in bottomNavScreens.map { it.route }) {
                 Column {
                     HorizontalDivider(
                         thickness = 0.5.dp,
@@ -389,12 +437,10 @@ fun AppNavigation(
                                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 ),
                                 onClick = {
-                                    navController.navigate(screen.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
+                                    if (screen == Screen.MyList) {
+                                        runProtectedAction { navigateToTab(screen.route) }
+                                    } else {
+                                        navigateToTab(screen.route)
                                     }
                                 }
                             )
@@ -404,75 +450,119 @@ fun AppNavigation(
             }
         }
     ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = Screen.Home.route,
-            enterTransition = { fadeIn(animationSpec = tween(200)) },
-            exitTransition = { fadeOut(animationSpec = tween(160)) },
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            composable(Screen.Home.route) {
-                HomeScreen(
-                    selectedSinsCount = selectedCount,
-                    daysSinceLastConfession = daysSinceLastConfession,
-                    hasSeenDisclaimer = hasSeenDisclaimer,
-                    onMarkDisclaimerSeen = { settingsViewModel.markDisclaimerSeen() },
-                    onStartSelfAssessment = {
-                        navController.navigate(Screen.AssessmentOptions.route) {
-                            launchSingleTop = true
+            NavHost(
+                navController = navController,
+                startDestination = Screen.Home.route,
+                enterTransition = { fadeIn(animationSpec = tween(200)) },
+                exitTransition = { fadeOut(animationSpec = tween(160)) },
+                modifier = Modifier.fillMaxSize()
+            ) {
+                composable(Screen.Home.route) {
+                    HomeScreen(
+                        selectedSinsCount = selectedCount,
+                        daysSinceLastConfession = daysSinceLastConfession,
+                        hasSeenDisclaimer = hasSeenDisclaimer,
+                        onMarkDisclaimerSeen = { settingsViewModel.markDisclaimerSeen() },
+                        onStartSelfAssessment = {
+                            navController.navigate(Screen.AssessmentOptions.route) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onOpenPrayers = { navigateToTab(Screen.PlanPrayers.route) },
+                        onOpenMyList = { runProtectedAction { navigateToTab(Screen.MyList.route) } }
+                    )
+                }
+                composable(Screen.Examine.route) {
+                    ExamineScreen(
+                        viewModel = examineViewModel,
+                        onProtectAction = ::runProtectedAction
+                    )
+                }
+                composable(Screen.MyList.route) {
+                    MyListScreen(
+                        viewModel = myListViewModel,
+                        onExploreClick = { navigateToTab(Screen.Examine.route) },
+                        onProtectAction = ::runProtectedAction
+                    )
+                }
+                composable(Screen.PlanPrayers.route) {
+                    PlanPrayersScreen(
+                        viewModel = planPrayersViewModel,
+                        onProtectAction = ::runProtectedAction
+                    )
+                }
+                composable(Screen.AssessmentOptions.route) {
+                    AssessmentOptionsScreen(
+                        viewModel = selfAssessmentViewModel,
+                        onContinueGuided = {
+                            navController.navigate(Screen.AssessmentOverview.route) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onContinueChecklist = { over18, married, servant ->
+                            examineViewModel.setGuideScope(over18, married, servant)
+                            navigateToTab(Screen.Examine.route)
                         }
-                    },
-                    onOpenPrayers = { navigateToTab(Screen.PlanPrayers.route) },
-                    onOpenMyList = { navigateToTab(Screen.MyList.route) }
-                )
-            }
-            composable(Screen.Examine.route) {
-                ExamineScreen(viewModel = examineViewModel)
-            }
-            composable(Screen.MyList.route) {
-                MyListScreen(
-                    viewModel = myListViewModel,
-                    onExploreClick = { navigateToTab(Screen.Examine.route) }
-                )
-            }
-            composable(Screen.PlanPrayers.route) {
-                PlanPrayersScreen(viewModel = planPrayersViewModel)
-            }
-            composable(Screen.AssessmentOptions.route) {
-                AssessmentOptionsScreen(
-                    viewModel = selfAssessmentViewModel,
-                    onContinueGuided = {
-                        navController.navigate(Screen.AssessmentOverview.route) {
-                            launchSingleTop = true
+                    )
+                }
+                composable(Screen.AssessmentOverview.route) {
+                    AssessmentOverviewScreen(
+                        viewModel = selfAssessmentViewModel,
+                        onStartPart = { part ->
+                            selfAssessmentViewModel.startNewSession(part)
+                            navController.navigate(Screen.AssessmentQuestionnaire.route) {
+                                launchSingleTop = true
+                            }
                         }
-                    },
-                    onContinueChecklist = { over18, married, servant ->
-                        examineViewModel.setGuideScope(over18, married, servant)
-                        navigateToTab(Screen.Examine.route)
-                    }
-                )
-            }
-            composable(Screen.AssessmentOverview.route) {
-                AssessmentOverviewScreen(
-                    viewModel = selfAssessmentViewModel,
-                    onStartPart = { part ->
-                        selfAssessmentViewModel.startNewSession(part)
-                        navController.navigate(Screen.AssessmentQuestionnaire.route) {
-                            launchSingleTop = true
+                    )
+                }
+                composable(Screen.AssessmentQuestionnaire.route) {
+                    AssessmentQuestionnaireScreen(
+                        viewModel = selfAssessmentViewModel,
+                        onFinishAssessment = { navigateToTab(Screen.MyList.route) },
+                        onProtectAction = ::runProtectedAction
+                    )
+                }
+                composable(Screen.Settings.route) {
+                    SettingsScreen(
+                        viewModel = settingsViewModel,
+                        onOpenSecuritySetup = {
+                            isJitTriggered = false
+                            pendingProtectedAction = null
+                            showSecuritySetupOverlay = true
                         }
-                    }
-                )
+                    )
+                }
             }
-            composable(Screen.AssessmentQuestionnaire.route) {
-                AssessmentQuestionnaireScreen(
-                    viewModel = selfAssessmentViewModel,
-                    onFinishAssessment = { navigateToTab(Screen.MyList.route) }
-                )
-            }
-            composable(Screen.Settings.route) {
-                SettingsScreen(viewModel = settingsViewModel)
+
+            if (showSecuritySetupOverlay) {
+                Surface(
+                    color = MaterialTheme.colorScheme.background,
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    SecuritySetupScreen(
+                        showJitNotice = isJitTriggered,
+                        onPasswordCreated = { pwd -> settingsViewModel.setupPassword(pwd) },
+                        onBiometricChoice = { enabled -> settingsViewModel.setBiometricEnabled(enabled) },
+                        onSetupCompleted = {
+                            showSecuritySetupOverlay = false
+                            isJitTriggered = false
+                            val action = pendingProtectedAction
+                            pendingProtectedAction = null
+                            action?.invoke()
+                        },
+                        onCancel = {
+                            showSecuritySetupOverlay = false
+                            isJitTriggered = false
+                            pendingProtectedAction = null
+                        }
+                    )
+                }
             }
         }
     }

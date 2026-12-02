@@ -147,4 +147,40 @@
     <string name="category_prefix">ምድብ፡ %1$s</string>
     <string name="checklist_scope_filtered">በተመረጠው መመሪያ የተጣራ</string>
     <string name="checklist_show_all">ሁሉንም አሳይ</string>
+
+    <!-- Security Setup, Lock & Forgot-Password Wipe -->
+    <string name="security_setup_title">የደህንነት መቆለፊያ አዘጋጅ</string>
+    <string name="security_setup_subtitle">የግል የንስሐ ዝርዝርዎን፣ ማስታወሻዎችዎን እና ቀኖናዎን በAES-256-GCM ምስጠራ በስልክዎ ላይ ለመጠበቅ የይለፍ ቃል ያዘጋጁ።</string>
+    <string name="security_jit_notice">ጸሎቶችንና ማብራሪያዎችን በነጻነት ማንበብ ይችላሉ፤ ኃጢአትን ለመምረጥ፣ ማስታወሻ ለመጻፍ ወይም «የእኔ ዝርዝር» ለመክፈት ግን መጀመሪያ የይለፍ ቃል ማዘጋጀት ያስፈልጋል።</string>
+    <string name="password_label">የይለፍ ቃል (ከ4–8 ቁምፊ)</string>
+    <string name="confirm_password_label">የይለፍ ቃል ያረጋግጡ</string>
+    <string name="password_rule_length">ከ4 እስከ 8 ቁምፊዎች መሆን አለበት</string>
+    <string name="password_rule_match">ሁለቱ የይለፍ ቃሎች መመሳሰል አለባቸው</string>
+    <string name="save_password_button">የይለፍ ቃል አስቀምጥ</string>
+    <string name="biometric_setup_title">የባዮሜትሪክ መክፈቻ ያብሩ?</string>
+    <string name="biometric_setup_desc">መተግበሪያውን በፍጥነት ለመክፈት የጣት አሻራ ወይም የፊት መለያ መጠቀም ይችላሉ። የይለፍ ቃልዎ ሁልጊዜ እንደ አማራጭ ይኖራል።</string>
+    <string name="enable_biometric_button">አዎ፣ ባዮሜትሪክ አብራ</string>
+    <string name="skip_biometric_button">አሁን አይሁን (በይለፍ ቃል ብቻ)</string>
+    <string name="enter_password_label">የይለፍ ቃልዎን ያስገቡ</string>
+    <string name="unlock_with_password">በይለፍ ቃል ክፈት</string>
+    <string name="unlock_with_biometric">በጣት አሻራ/ፊት ክፈት</string>
+    <string name="use_password_instead">በይለፍ ቃል ግባ</string>
+    <string name="wrong_password_attempts">የተሳሳተ የይለፍ ቃል (ቀሪ ሙከራዎች፡ %1$d)</string>
+    <string name="cooldown_message">በተደጋጋሚ ስህተት ምክንያት ለ%1$d ሰከንድ ይጠብቁ</string>
+    <string name="forgot_password_button">የይለፍ ቃል ረሳሁ?</string>
+    <string name="forgot_wipe_title">የይለፍ ቃልዎን ረስተዋል?</string>
+    <string name="forgot_wipe_warning">የእርስዎ የንስሐ መረጃዎች በAES-256-GCM ተመስጥረው በስልክዎ ላይ ብቻ ስለሚቀመጡ ያለ ይለፍ ቃል መመለስ አይቻልም።\n\nከቀጠሉ የሚከተሉት በቋሚነት ይጠፋሉ፦\n• የተመረጡ የንስሐ ኃጢአቶች\n• በግል የተጨመሩ ኃጢአቶችና ማስታወሻዎች\n• የቀኖና ማስታወሻዎችና የንስሐ ታሪክ\n• የይለፍ ቃል እና የባዮሜትሪክ ቅንብር\n\n(የመተግበሪያው ዋና የኃጢአት ዝርዝር ግን ሳይነካ ይቀመጣል።)</string>
+    <string name="forgot_wipe_type_instruction">ይህን ለማረጋገጥ ከታች «አጥፋ» ብለው ይጻፉ</string>
+    <string name="forgot_wipe_keyword">አጥፋ</string>
+    <string name="forgot_wipe_confirm_button">መረጃዎቼን በቋሚነት አጥፋ</string>
+    <string name="change_password_title">የይለፍ ቃል ቀይር</string>
+    <string name="setup_password_title">የይለፍ ቃል አዘጋጅ</string>
+    <string name="password_set_status">መተግበሪያው በ4–8 ቁምፊ የይለፍ ቃል እና በAES-256-GCM ምስጠራ ተጠብቋል።</string>
+    <string name="password_not_set_status">እስካሁን የይለፍ ቃል አልተዘጋጀም።</string>
+    <string name="current_password_label">የአሁኑ የይለፍ ቃል</string>
+    <string name="new_password_label">አዲስ የይለፍ ቃል (ከ4–8 ቁምፊ)</string>
+    <string name="flag_secure_always_on">ሁልጊዜ የነቃ — የስክሪን ፎቶዎችንና በቅርብ ጊዜ መተግበሪያዎች ዝርዝር ላይ መታየትን ይከለክላል።</string>
+    <string name="biometric_requires_password">መጀመሪያ የይለፍ ቃል ማዘጋጀት ያስፈልጋል።</string>
+    <string name="biometric_unavailable">በዚህ መሣሪያ ላይ ባዮሜትሪክ አልተገኘም ወይም አልተዋቀረም።</string>
+    <string name="password_changed_toast">የይለፍ ቃሉ በተሳካ ሁኔታ ተቀይሯል።</string>
 </resources>

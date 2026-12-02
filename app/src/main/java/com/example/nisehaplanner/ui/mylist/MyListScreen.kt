@@ -60,6 +60,7 @@ import com.example.nisehaplanner.ui.components.SinCard
 fun MyListScreen(
     viewModel: MyListViewModel,
     onExploreClick: () -> Unit = {},
+    onProtectAction: (() -> Unit) -> Unit = { it() },
     modifier: Modifier = Modifier
 ) {
     val selectedSins by viewModel.selectedSins.collectAsStateWithLifecycle()
@@ -263,7 +264,7 @@ fun MyListScreen(
                 }
 
                 Button(
-                    onClick = { showAddCustomDialog = true },
+                    onClick = { onProtectAction { showAddCustomDialog = true } },
                     shape = RoundedCornerShape(14.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
                     modifier = Modifier.weight(1f)
@@ -373,7 +374,8 @@ fun MyListScreen(
                         SinCard(
                             sin = sin,
                             onToggleSelect = { viewModel.toggleSinSelection(sin) },
-                            onUpdateNote = { note -> viewModel.updatePersonalNote(sin.id, note) }
+                            onUpdateNote = { note -> viewModel.updatePersonalNote(sin.id, note) },
+                            onProtectAction = onProtectAction
                         )
                     }
                 }

@@ -13,6 +13,12 @@ interface SinDao {
     @Query("SELECT * FROM sin_items ORDER BY categoryId ASC, id ASC")
     fun getAllSins(): Flow<List<SinItem>>
 
+    @Query("SELECT * FROM sin_items WHERE isCustom = 0 ORDER BY categoryId ASC, id ASC")
+    fun getBuiltInSins(): Flow<List<SinItem>>
+
+    @Query("SELECT * FROM sin_items ORDER BY categoryId ASC, id ASC")
+    suspend fun getAllSinsOnce(): List<SinItem>
+
     @Query("SELECT * FROM sin_items WHERE isSelected = 1 ORDER BY categoryId ASC, id ASC")
     fun getSelectedSins(): Flow<List<SinItem>>
 

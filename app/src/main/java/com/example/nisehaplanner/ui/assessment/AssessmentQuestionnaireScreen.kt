@@ -74,6 +74,7 @@ import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
 fun AssessmentQuestionnaireScreen(
     viewModel: SelfAssessmentViewModel,
     onFinishAssessment: () -> Unit,
+    onProtectAction: (() -> Unit) -> Unit = { it() },
     modifier: Modifier = Modifier
 ) {
     val questions by viewModel.questions.collectAsStateWithLifecycle()
@@ -250,7 +251,7 @@ fun AssessmentQuestionnaireScreen(
                             }
 
                             FilledTonalButton(
-                                onClick = { showNoteDialog = true },
+                                onClick = { onProtectAction { showNoteDialog = true } },
                                 shape = RoundedCornerShape(50),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                 modifier = Modifier.height(32.dp)
@@ -346,7 +347,7 @@ fun AssessmentQuestionnaireScreen(
                     accentColor = repentingAccent,
                     containerColor = animatedRepentingBg,
                     borderColor = repentingBorder,
-                    onClick = { viewModel.markRepenting(currentSin) },
+                    onClick = { onProtectAction { viewModel.markRepenting(currentSin) } },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -503,7 +504,7 @@ fun AssessmentQuestionnaireScreen(
             Button(
                 onClick = {
                     if (isLastQuestion) {
-                        onFinishAssessment()
+                        onProtectAction { onFinishAssessment() }
                     } else {
                         viewModel.nextQuestion()
                     }

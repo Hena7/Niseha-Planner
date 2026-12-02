@@ -9,9 +9,14 @@ import com.example.nisehaplanner.data.local.entity.ConfessionHistory
 import com.example.nisehaplanner.data.local.entity.PenanceNote
 import com.example.nisehaplanner.data.local.entity.SinItem
 import com.example.nisehaplanner.data.preferences.UserPreferencesRepository
+import com.example.nisehaplanner.data.security.CustomSinPayload
+import com.example.nisehaplanner.data.security.EncryptedVaultStore
+import com.example.nisehaplanner.data.security.PenanceNotePayload
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class PlannerRepository(
@@ -19,26 +24,112 @@ class PlannerRepository(
     private val sinDao: SinDao,
     private val confessionHistoryDao: ConfessionHistoryDao,
     private val penanceNoteDao: PenanceNoteDao,
-    val userPreferencesRepository: UserPreferencesRepository
+    val userPreferencesRepository: UserPreferencesRepository,
+    private val vaultStore: EncryptedVaultStore
 ) {
     init {
         CoroutineScope(Dispatchers.IO).launch {
             AppDatabase.checkAndPopulateIfEmpty(context, sinDao)
+            migrateLegacyPlaintextIfNeeded()
         }
     }
 
-    val allSins: Flow<List<SinItem>> = sinDao.getAllSins()
-    val selectedSins: Flow<List<SinItem>> = sinDao.getSelectedSins()
-    val latestConfession: Flow<ConfessionHistory?> = confessionHistoryDao.getLatestConfession()
-    val confessionHistory: Flow<List<ConfessionHistory>> = confessionHistoryDao.getAllHistory()
-    val penanceNotes: Flow<List<PenanceNote>> = penanceNoteDao.getAllPenanceNotes()
+    val allSins: Flow<List<SinItem>> = combine(
+        sinDao.getBuiltInSins(),
+        vaultStore.vaultState
+    ) { builtInSins, vault ->
+        val mappedBuiltIns = builtInSins.map { sin ->
+            sin.copy(
+                isSelected = sin.id in vault.selectedBuiltInIds,
+                personalNote = vault.builtInNotes[sin.id].orEmpty()
+            )
+        }
+        val mappedCustoms = vault.customSins.map { custom ->
+            SinItem(
+                id = custom.id,
+                categoryId = custom.categoryId,
+                categoryNameAm = custom.categoryNameAm,
+                titleAm = custom.titleAm,
+                reflectionQuestionAm = "የግል ንስሐ ማስታወሻ",
+                explanationAm = "በእርስዎ የተጨመረ የግል የንስሐ ኃጢአት/ማስታወሻ።",
+                verseReferenceAm = "",
+                verseTextAm = "",
+                isSelected = custom.isSelected,
+                personalNote = custom.personalNote,
+                isCustom = true
+            )
+        }
+        (mappedBuiltIns + mappedCustoms).sortedWith(
+            compareBy<SinItem> { it.categoryId }.thenBy { it.id }
+        )
+    }
+
+    val selectedSins: Flow<List<SinItem>> = allSins.map { list ->
+        list.filter { it.isSelected }
+    }
+
+    val confessionHistory: Flow<List<ConfessionHistory>> = vaultStore.vaultState.map { vault ->
+        vault.confessionHistoryTimestamps
+            .sortedDescending()
+            .mapIndexed { index, timestamp ->
+                ConfessionHistory(id = index + 1, completedAt = timestamp)
+            }
+    }
+
+    val latestConfession: Flow<ConfessionHistory?> = confessionHistory.map { list ->
+        list.firstOrNull()
+    }
+
+    val penanceNotes: Flow<List<PenanceNote>> = vaultStore.vaultState.map { vault ->
+        vault.penanceNotes
+            .sortedWith(compareBy<PenanceNotePayload> { it.isCompleted }.thenByDescending { it.createdAt })
+            .map { note ->
+                PenanceNote(
+                    id = note.id,
+                    titleAm = note.titleAm,
+                    isCompleted = note.isCompleted,
+                    createdAt = note.createdAt
+                )
+            }
+    }
 
     suspend fun updateSinSelection(sinId: Int, isSelected: Boolean) {
-        sinDao.updateSelection(sinId, isSelected)
+        vaultStore.updateVault { vault ->
+            if (sinId < 0) {
+                vault.copy(
+                    customSins = vault.customSins.map { custom ->
+                        if (custom.id == sinId) custom.copy(isSelected = isSelected) else custom
+                    }
+                )
+            } else {
+                val nextSelected = if (isSelected) {
+                    vault.selectedBuiltInIds + sinId
+                } else {
+                    vault.selectedBuiltInIds - sinId
+                }
+                vault.copy(selectedBuiltInIds = nextSelected)
+            }
+        }
     }
 
     suspend fun updatePersonalNote(sinId: Int, note: String) {
-        sinDao.updatePersonalNote(sinId, note)
+        vaultStore.updateVault { vault ->
+            if (sinId < 0) {
+                vault.copy(
+                    customSins = vault.customSins.map { custom ->
+                        if (custom.id == sinId) custom.copy(personalNote = note) else custom
+                    }
+                )
+            } else {
+                val nextNotes = vault.builtInNotes.toMutableMap()
+                if (note.isBlank()) {
+                    nextNotes.remove(sinId)
+                } else {
+                    nextNotes[sinId] = note
+                }
+                vault.copy(builtInNotes = nextNotes)
+            }
+        }
     }
 
     suspend fun addCustomSin(
@@ -47,38 +138,134 @@ class PlannerRepository(
         categoryNameAm: String,
         personalNote: String
     ): Long {
-        val customSin = SinItem(
-            categoryId = categoryId,
-            categoryNameAm = categoryNameAm,
-            titleAm = titleAm,
-            reflectionQuestionAm = "የግል ንስሐ ማስታወሻ",
-            explanationAm = "በእርስዎ የተጨመረ የግል የንስሐ ኃጢአት/ማስታወሻ።",
-            verseReferenceAm = "",
-            verseTextAm = "",
-            isSelected = true,
-            personalNote = personalNote,
-            isCustom = true
-        )
-        return sinDao.insert(customSin)
+        var assignedId = -1
+        vaultStore.updateVault { vault ->
+            assignedId = vault.nextCustomSinId
+            val customSin = CustomSinPayload(
+                id = assignedId,
+                categoryId = categoryId,
+                categoryNameAm = categoryNameAm,
+                titleAm = titleAm,
+                personalNote = personalNote,
+                isSelected = true
+            )
+            vault.copy(
+                customSins = vault.customSins + customSin,
+                nextCustomSinId = assignedId - 1
+            )
+        }
+        return assignedId.toLong()
     }
 
     suspend fun completeAndClearConfession() {
         val now = System.currentTimeMillis()
-        confessionHistoryDao.insert(ConfessionHistory(completedAt = now))
-        sinDao.resetPrepopulatedSins()
-        sinDao.deleteCustomSins()
+        vaultStore.updateVault { vault ->
+            vault.copy(
+                selectedBuiltInIds = emptySet(),
+                builtInNotes = emptyMap(),
+                customSins = emptyList(),
+                confessionHistoryTimestamps = vault.confessionHistoryTimestamps + now
+            )
+        }
+        clearPlaintextDatabaseTables()
     }
 
     suspend fun addPenanceNote(titleAm: String): Long {
-        val penanceNote = PenanceNote(titleAm = titleAm)
-        return penanceNoteDao.insert(penanceNote)
+        var assignedId = 1
+        vaultStore.updateVault { vault ->
+            assignedId = vault.nextPenanceId
+            val item = PenanceNotePayload(
+                id = assignedId,
+                titleAm = titleAm,
+                isCompleted = false,
+                createdAt = System.currentTimeMillis()
+            )
+            vault.copy(
+                penanceNotes = vault.penanceNotes + item,
+                nextPenanceId = assignedId + 1
+            )
+        }
+        return assignedId.toLong()
     }
 
     suspend fun updatePenanceCompletionStatus(id: Int, isCompleted: Boolean) {
-        penanceNoteDao.updateCompletionStatus(id, isCompleted)
+        vaultStore.updateVault { vault ->
+            vault.copy(
+                penanceNotes = vault.penanceNotes.map { note ->
+                    if (note.id == id) note.copy(isCompleted = isCompleted) else note
+                }
+            )
+        }
     }
 
     suspend fun deletePenanceNote(penanceNote: PenanceNote) {
-        penanceNoteDao.delete(penanceNote)
+        vaultStore.updateVault { vault ->
+            vault.copy(
+                penanceNotes = vault.penanceNotes.filterNot { it.id == penanceNote.id }
+            )
+        }
+    }
+
+    suspend fun clearPlaintextDatabaseTables() {
+        sinDao.resetPrepopulatedSins()
+        sinDao.deleteCustomSins()
+        penanceNoteDao.deleteAll()
+        confessionHistoryDao.deleteAll()
+    }
+
+    private suspend fun migrateLegacyPlaintextIfNeeded() {
+        val legacySins = sinDao.getAllSinsOnce()
+        val legacySelectedBuiltIn = legacySins.filter { !it.isCustom && it.isSelected }.map { it.id }.toSet()
+        val legacyNotes = legacySins.filter { !it.isCustom && it.personalNote.isNotBlank() }
+            .associate { it.id to it.personalNote }
+        val legacyCustoms = legacySins.filter { it.isCustom }
+        val legacyPenance = penanceNoteDao.getAllOnce()
+        val legacyHistory = confessionHistoryDao.getAllOnce()
+
+        val hasLegacyData = legacySelectedBuiltIn.isNotEmpty() ||
+            legacyNotes.isNotEmpty() ||
+            legacyCustoms.isNotEmpty() ||
+            legacyPenance.isNotEmpty() ||
+            legacyHistory.isNotEmpty()
+
+        if (!hasLegacyData) return
+
+        vaultStore.updateVault { vault ->
+            var nextCustomId = vault.nextCustomSinId
+            val migratedCustoms = legacyCustoms.map { legacy ->
+                val id = nextCustomId
+                nextCustomId -= 1
+                CustomSinPayload(
+                    id = id,
+                    categoryId = legacy.categoryId,
+                    categoryNameAm = legacy.categoryNameAm,
+                    titleAm = legacy.titleAm,
+                    personalNote = legacy.personalNote,
+                    isSelected = legacy.isSelected
+                )
+            }
+            var nextPenanceId = vault.nextPenanceId
+            val migratedPenance = legacyPenance.map { legacy ->
+                val id = nextPenanceId
+                nextPenanceId += 1
+                PenanceNotePayload(
+                    id = id,
+                    titleAm = legacy.titleAm,
+                    isCompleted = legacy.isCompleted,
+                    createdAt = legacy.createdAt
+                )
+            }
+            vault.copy(
+                selectedBuiltInIds = vault.selectedBuiltInIds + legacySelectedBuiltIn,
+                builtInNotes = vault.builtInNotes + legacyNotes,
+                customSins = vault.customSins + migratedCustoms,
+                penanceNotes = vault.penanceNotes + migratedPenance,
+                confessionHistoryTimestamps = (vault.confessionHistoryTimestamps + legacyHistory.map { it.completedAt }).distinct(),
+                nextCustomSinId = nextCustomId,
+                nextPenanceId = nextPenanceId
+            )
+        }
+
+        clearPlaintextDatabaseTables()
     }
 }

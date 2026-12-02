@@ -11,9 +11,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.ui.assessment.SelfAssessmentViewModel
 import com.example.nisehaplanner.ui.assessment.SelfAssessmentViewModelFactory
@@ -31,53 +28,48 @@ import com.example.nisehaplanner.ui.theme.NisehaPlannerTheme
 
 class MainActivity : AppCompatActivity() {
 
-    private val repository by lazy {
-        (application as NisehaPlannerApplication).repository
-    }
-
-    private val userPreferencesRepository by lazy {
-        (application as NisehaPlannerApplication).userPreferencesRepository
-    }
+    private val app by lazy { application as NisehaPlannerApplication }
 
     private val examineViewModel: ExamineViewModel by viewModels {
-        ExamineViewModelFactory(repository)
+        ExamineViewModelFactory(app.repository)
     }
 
     private val myListViewModel: MyListViewModel by viewModels {
-        MyListViewModelFactory(repository)
+        MyListViewModelFactory(app.repository)
     }
 
     private val planPrayersViewModel: PlanPrayersViewModel by viewModels {
-        PlanPrayersViewModelFactory(repository)
+        PlanPrayersViewModelFactory(app.repository)
     }
 
     private val settingsViewModel: SettingsViewModel by viewModels {
-        SettingsViewModelFactory(userPreferencesRepository)
+        SettingsViewModelFactory(
+            app.userPreferencesRepository,
+            app.securityManager,
+            app.repository
+        )
     }
 
     private val selfAssessmentViewModel: SelfAssessmentViewModel by viewModels {
-        SelfAssessmentViewModelFactory(repository)
+        SelfAssessmentViewModelFactory(app.repository)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
 
         setContent {
-            val isFlagSecureEnabled by settingsViewModel.isFlagSecureEnabled.collectAsStateWithLifecycle()
+            val hasPasswordSet by settingsViewModel.hasPasswordSet.collectAsStateWithLifecycle()
+            val isSessionUnlocked by settingsViewModel.isSessionUnlocked.collectAsStateWithLifecycle()
             val isBiometricEnabled by settingsViewModel.isBiometricEnabled.collectAsStateWithLifecycle()
+            val cooldownEndEpochMillis by settingsViewModel.cooldownEndEpochMillis.collectAsStateWithLifecycle()
             val fontScale by settingsViewModel.fontScale.collectAsStateWithLifecycle()
             val themeMode by settingsViewModel.themeMode.collectAsStateWithLifecycle()
             val isDynamicColorEnabled by settingsViewModel.isDynamicColorEnabled.collectAsStateWithLifecycle()
 
-            var isUnlocked by remember { mutableStateOf(!isBiometricEnabled) }
-
-            // Handle FLAG_SECURE dynamically
-            if (isFlagSecureEnabled) {
-                window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            } else {
-                window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            }
+            // Keep FLAG_SECURE enforced
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
 
             val useDarkTheme = when (themeMode) {
                 1 -> false // Force Light
@@ -104,9 +96,22 @@ class MainActivity : AppCompatActivity() {
                 dynamicColor = isDynamicColorEnabled,
                 fontScale = fontScale
             ) {
-                if (isBiometricEnabled && !isUnlocked) {
+                if (hasPasswordSet && !isSessionUnlocked) {
                     BiometricLockScreen(
-                        onUnlocked = { isUnlocked = true }
+                        isBiometricEnabled = isBiometricEnabled,
+                        cooldownEndEpochMillis = cooldownEndEpochMillis,
+                        onUnlockWithPassword = { password ->
+                            settingsViewModel.verifyAndUnlock(password)
+                        },
+                        onUnlockWithBiometric = {
+                            settingsViewModel.unlockWithBiometric()
+                        },
+                        onCooldownExpired = {
+                            settingsViewModel.clearExpiredCooldown()
+                        },
+                        onConfirmForgotPasswordWipe = {
+                            settingsViewModel.wipeAllDataAndResetSecurity()
+                        }
                     )
                 } else {
                     AppNavigation(
