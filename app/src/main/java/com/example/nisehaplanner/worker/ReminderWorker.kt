@@ -17,16 +17,12 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.example.nisehaplanner.MainActivity
+import com.example.nisehaplanner.NisehaPlannerApplication
 import com.example.nisehaplanner.R
-import com.example.nisehaplanner.data.preferences.ReminderSchedule
+import com.example.nisehaplanner.data.preferences.CustomReminder
 import java.util.Calendar
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
-
-enum class ReminderType {
-    CONFESSION,
-    PRAYER
-}
 
 class ReminderWorker(
     private val context: Context,
@@ -34,16 +30,39 @@ class ReminderWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val typeName = inputData.getString(KEY_REMINDER_TYPE)
-        val reminderType = runCatching {
-            ReminderType.valueOf(typeName ?: ReminderType.CONFESSION.name)
-        }.getOrDefault(ReminderType.CONFESSION)
+        val reminderId = inputData.getInt(KEY_REMINDER_ID, 1)
+        val inputTitle = inputData.getString(KEY_REMINDER_TITLE).orEmpty()
+        val inputMessage = inputData.getString(KEY_REMINDER_MESSAGE).orEmpty()
 
-        showDiscreetNotification(reminderType)
+        val liveReminder = runCatching {
+            val app = context.applicationContext as? NisehaPlannerApplication
+            app?.userPreferencesRepository
+                ?.getCustomRemindersSnapshot()
+                ?.firstOrNull { it.id == reminderId }
+        }.getOrNull()
+
+        if (liveReminder != null && !liveReminder.enabled) {
+            return Result.success()
+        }
+
+        val resolvedTitle = (liveReminder?.name ?: inputTitle)
+            .ifBlank { context.getString(R.string.default_reminder_name) }
+        val resolvedMessage = (liveReminder?.message ?: inputMessage)
+            .ifBlank { context.getString(R.string.default_reminder_message) }
+
+        showCustomNotification(
+            notificationId = 1000 + reminderId,
+            title = resolvedTitle,
+            message = resolvedMessage
+        )
         return Result.success()
     }
 
-    private fun showDiscreetNotification(type: ReminderType) {
+    private fun showCustomNotification(
+        notificationId: Int,
+        title: String,
+        message: String
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ActivityCompat.checkSelfPermission(
                     context,
@@ -64,22 +83,9 @@ class ReminderWorker(
                 context.getString(R.string.reminder_settings),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = context.getString(R.string.reminder_discreet_title)
+                description = context.getString(R.string.default_reminder_name)
             }
             notificationManager.createNotificationChannel(channel)
-        }
-
-        val (notificationId, titleRes, bodyRes) = when (type) {
-            ReminderType.CONFESSION -> Triple(
-                1001,
-                R.string.reminder_discreet_title,
-                R.string.reminder_discreet_body
-            )
-            ReminderType.PRAYER -> Triple(
-                1002,
-                R.string.prayer_reminder_notif_title,
-                R.string.prayer_reminder_notif_body
-            )
         }
 
         val launchIntent = Intent(context, MainActivity::class.java).apply {
@@ -94,8 +100,9 @@ class ReminderWorker(
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle(context.getString(titleRes))
-            .setContentText(context.getString(bodyRes))
+            .setContentTitle(title)
+            .setContentText(message)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(contentIntent)
             .setAutoCancel(true)
@@ -105,14 +112,25 @@ class ReminderWorker(
     }
 
     companion object {
-        private const val LEGACY_WORK_NAME = "niseha_weekly_reminder_work"
-        private const val CONFESSION_WORK_NAME = "niseha_confession_reminder_work"
-        private const val PRAYER_WORK_NAME = "niseha_prayer_reminder_work"
-        private const val KEY_REMINDER_TYPE = "REMINDER_TYPE"
+        private const val LEGACY_WEEKLY_WORK_NAME = "niseha_weekly_reminder_work"
+        private const val LEGACY_CONFESSION_WORK_NAME = "niseha_confession_reminder_work"
+        private const val LEGACY_PRAYER_WORK_NAME = "niseha_prayer_reminder_work"
+        private const val LEGACY_PRAYER_NOTIFICATION_ID = 1002
 
-        private fun workNameFor(type: ReminderType): String = when (type) {
-            ReminderType.CONFESSION -> CONFESSION_WORK_NAME
-            ReminderType.PRAYER -> PRAYER_WORK_NAME
+        private const val KEY_REMINDER_ID = "REMINDER_ID"
+        private const val KEY_REMINDER_TITLE = "REMINDER_TITLE"
+        private const val KEY_REMINDER_MESSAGE = "REMINDER_MESSAGE"
+
+        private fun workNameFor(reminderId: Int): String = "niseha_custom_reminder_$reminderId"
+
+        private fun cancelLegacyWork(context: Context) {
+            val workManager = WorkManager.getInstance(context)
+            workManager.cancelUniqueWork(LEGACY_WEEKLY_WORK_NAME)
+            workManager.cancelUniqueWork(LEGACY_CONFESSION_WORK_NAME)
+            workManager.cancelUniqueWork(LEGACY_PRAYER_WORK_NAME)
+            val notificationManager =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.cancel(LEGACY_PRAYER_NOTIFICATION_ID)
         }
 
         /**
@@ -157,26 +175,22 @@ class ReminderWorker(
             return (target.timeInMillis - nowMillis).coerceAtLeast(0L)
         }
 
-        fun scheduleReminder(
-            context: Context,
-            type: ReminderType,
-            schedule: ReminderSchedule
-        ) {
+        fun scheduleReminder(context: Context, reminder: CustomReminder) {
+            cancelLegacyWork(context)
             val workManager = WorkManager.getInstance(context)
-            workManager.cancelUniqueWork(LEGACY_WORK_NAME)
+            val workName = workNameFor(reminder.id)
 
-            val workName = workNameFor(type)
-            if (!schedule.enabled) {
+            if (!reminder.enabled) {
                 workManager.cancelUniqueWork(workName)
                 return
             }
 
             val delayMillis = calculateInitialDelayMillis(
-                dayOfWeek = schedule.dayOfWeek,
-                hour = schedule.hour,
-                minute = schedule.minute
+                dayOfWeek = reminder.dayOfWeek,
+                hour = reminder.hour,
+                minute = reminder.minute
             )
-            val (interval, unit) = if (schedule.dayOfWeek == 0) {
+            val (interval, unit) = if (reminder.dayOfWeek == 0) {
                 24L to TimeUnit.HOURS
             } else {
                 7L to TimeUnit.DAYS
@@ -184,7 +198,13 @@ class ReminderWorker(
 
             val reminderRequest = PeriodicWorkRequestBuilder<ReminderWorker>(interval, unit)
                 .setInitialDelay(delayMillis, TimeUnit.MILLISECONDS)
-                .setInputData(workDataOf(KEY_REMINDER_TYPE to type.name))
+                .setInputData(
+                    workDataOf(
+                        KEY_REMINDER_ID to reminder.id,
+                        KEY_REMINDER_TITLE to reminder.name,
+                        KEY_REMINDER_MESSAGE to reminder.message
+                    )
+                )
                 .build()
 
             workManager.enqueueUniquePeriodicWork(
@@ -194,10 +214,9 @@ class ReminderWorker(
             )
         }
 
-        fun cancelReminder(context: Context, type: ReminderType) {
-            val workManager = WorkManager.getInstance(context)
-            workManager.cancelUniqueWork(LEGACY_WORK_NAME)
-            workManager.cancelUniqueWork(workNameFor(type))
+        fun cancelReminder(context: Context, reminderId: Int) {
+            cancelLegacyWork(context)
+            WorkManager.getInstance(context).cancelUniqueWork(workNameFor(reminderId))
         }
     }
 }

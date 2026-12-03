@@ -1,7 +1,10 @@
 package com.example.nisehaplanner
 
+import com.example.nisehaplanner.data.preferences.CustomReminder
+import com.example.nisehaplanner.data.preferences.UserPreferencesRepository
 import com.example.nisehaplanner.worker.ReminderWorker
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
 import java.util.TimeZone
@@ -66,5 +69,35 @@ class ReminderScheduleDelayTest {
             timeZone = utc
         )
         assertEquals(TimeUnit.DAYS.toMillis(7) - TimeUnit.HOURS.toMillis(1), wrappedDelay)
+    }
+
+    @Test
+    fun customReminderCodec_preservesCustomNameMessageDayAndTime() {
+        val original = listOf(
+            CustomReminder(
+                id = 1,
+                name = "የንስሐ ዝግጅት",
+                message = "ሕሊናዬን መርምሬ ለንስሐ ልዘጋጅ",
+                enabled = true,
+                dayOfWeek = Calendar.SATURDAY,
+                hour = 18,
+                minute = 30
+            ),
+            CustomReminder(
+                id = 2,
+                name = "የምጽዋትና ጾም ማስታወሻ",
+                message = "የዓርብን ጾም እና የምጽዋት ዕቅዴን አስታውሰኝ",
+                enabled = false,
+                dayOfWeek = Calendar.FRIDAY,
+                hour = 7,
+                minute = 15
+            )
+        )
+
+        val encoded = UserPreferencesRepository.encodeRemindersJson(original)
+        val decoded = UserPreferencesRepository.decodeRemindersJson(encoded)
+
+        assertEquals(original, decoded)
+        assertTrue(UserPreferencesRepository.decodeRemindersJson("invalid-json").isEmpty())
     }
 }

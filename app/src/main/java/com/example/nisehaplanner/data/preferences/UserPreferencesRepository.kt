@@ -7,14 +7,22 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.nisehaplanner.R
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.util.Calendar
 
-data class ReminderSchedule(
+data class CustomReminder(
+    val id: Int = 1,
+    val name: String = "",
+    val message: String = "",
     val enabled: Boolean = false,
-    val dayOfWeek: Int = 0, // 0 = Daily, Calendar.SUNDAY(1)..Calendar.SATURDAY(7)
+    val dayOfWeek: Int = Calendar.SATURDAY, // 0 = Daily, Calendar.SUNDAY(1)..Calendar.SATURDAY(7)
     val hour: Int = 9,
     val minute: Int = 0
 )
@@ -37,6 +45,7 @@ class UserPreferencesRepository(private val context: Context) {
         val PRAYER_REMINDER_DAY = intPreferencesKey("prayer_reminder_day")
         val PRAYER_REMINDER_HOUR = intPreferencesKey("prayer_reminder_hour")
         val PRAYER_REMINDER_MINUTE = intPreferencesKey("prayer_reminder_minute")
+        val CUSTOM_REMINDERS_JSON = stringPreferencesKey("custom_reminders_json")
         val HAS_SEEN_DISCLAIMER = booleanPreferencesKey("has_seen_disclaimer")
     }
 
@@ -60,30 +69,45 @@ class UserPreferencesRepository(private val context: Context) {
         preferences[PreferencesKeys.DYNAMIC_COLOR_ENABLED] ?: false
     }
 
-    val isReminderEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
-        preferences[PreferencesKeys.REMINDER_ENABLED] ?: false
-    }
-
-    val confessionReminder: Flow<ReminderSchedule> = context.dataStore.data.map { preferences ->
-        ReminderSchedule(
-            enabled = preferences[PreferencesKeys.REMINDER_ENABLED] ?: false,
-            dayOfWeek = preferences[PreferencesKeys.CONFESSION_REMINDER_DAY] ?: Calendar.SATURDAY,
-            hour = preferences[PreferencesKeys.CONFESSION_REMINDER_HOUR] ?: 9,
-            minute = preferences[PreferencesKeys.CONFESSION_REMINDER_MINUTE] ?: 0
-        )
-    }
-
-    val prayerReminder: Flow<ReminderSchedule> = context.dataStore.data.map { preferences ->
-        ReminderSchedule(
-            enabled = preferences[PreferencesKeys.PRAYER_REMINDER_ENABLED] ?: false,
-            dayOfWeek = preferences[PreferencesKeys.PRAYER_REMINDER_DAY] ?: 0,
-            hour = preferences[PreferencesKeys.PRAYER_REMINDER_HOUR] ?: 6,
-            minute = preferences[PreferencesKeys.PRAYER_REMINDER_MINUTE] ?: 0
-        )
+    val customReminders: Flow<List<CustomReminder>> = context.dataStore.data.map { preferences ->
+        parseOrMigrateReminders(preferences)
     }
 
     val hasSeenDisclaimer: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.HAS_SEEN_DISCLAIMER] ?: false
+    }
+
+    suspend fun getCustomRemindersSnapshot(): List<CustomReminder> {
+        val preferences = context.dataStore.data.first()
+        return parseOrMigrateReminders(preferences)
+    }
+
+    private fun parseOrMigrateReminders(preferences: Preferences): List<CustomReminder> {
+        val json = preferences[PreferencesKeys.CUSTOM_REMINDERS_JSON]
+        if (!json.isNullOrBlank()) {
+            return decodeRemindersJson(json)
+        }
+        return listOf(
+            CustomReminder(
+                id = 1,
+                name = context.getString(R.string.default_reminder_name),
+                message = context.getString(R.string.default_reminder_message),
+                enabled = preferences[PreferencesKeys.REMINDER_ENABLED] ?: false,
+                dayOfWeek = preferences[PreferencesKeys.CONFESSION_REMINDER_DAY] ?: Calendar.SATURDAY,
+                hour = preferences[PreferencesKeys.CONFESSION_REMINDER_HOUR] ?: 9,
+                minute = preferences[PreferencesKeys.CONFESSION_REMINDER_MINUTE] ?: 0
+            )
+        )
+    }
+
+    suspend fun saveCustomReminders(reminders: List<CustomReminder>) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.CUSTOM_REMINDERS_JSON] = encodeRemindersJson(reminders)
+            preferences.remove(PreferencesKeys.PRAYER_REMINDER_ENABLED)
+            preferences.remove(PreferencesKeys.PRAYER_REMINDER_DAY)
+            preferences.remove(PreferencesKeys.PRAYER_REMINDER_HOUR)
+            preferences.remove(PreferencesKeys.PRAYER_REMINDER_MINUTE)
+        }
     }
 
     suspend fun setBiometricEnabled(enabled: Boolean) {
@@ -116,33 +140,24 @@ class UserPreferencesRepository(private val context: Context) {
         }
     }
 
-    suspend fun setReminderEnabled(enabled: Boolean) {
-        context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.REMINDER_ENABLED] = enabled
-        }
-    }
-
-    suspend fun setConfessionReminder(schedule: ReminderSchedule) {
-        context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.REMINDER_ENABLED] = schedule.enabled
-            preferences[PreferencesKeys.CONFESSION_REMINDER_DAY] = schedule.dayOfWeek
-            preferences[PreferencesKeys.CONFESSION_REMINDER_HOUR] = schedule.hour
-            preferences[PreferencesKeys.CONFESSION_REMINDER_MINUTE] = schedule.minute
-        }
-    }
-
-    suspend fun setPrayerReminder(schedule: ReminderSchedule) {
-        context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.PRAYER_REMINDER_ENABLED] = schedule.enabled
-            preferences[PreferencesKeys.PRAYER_REMINDER_DAY] = schedule.dayOfWeek
-            preferences[PreferencesKeys.PRAYER_REMINDER_HOUR] = schedule.hour
-            preferences[PreferencesKeys.PRAYER_REMINDER_MINUTE] = schedule.minute
-        }
-    }
-
     suspend fun setHasSeenDisclaimer(seen: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.HAS_SEEN_DISCLAIMER] = seen
+        }
+    }
+
+    companion object {
+        private val gson = Gson()
+        private val listType = object : TypeToken<List<CustomReminder>>() {}.type
+
+        fun encodeRemindersJson(reminders: List<CustomReminder>): String {
+            return gson.toJson(reminders, listType)
+        }
+
+        fun decodeRemindersJson(json: String): List<CustomReminder> {
+            return runCatching<List<CustomReminder>> {
+                gson.fromJson(json, listType) ?: emptyList()
+            }.getOrDefault(emptyList())
         }
     }
 }

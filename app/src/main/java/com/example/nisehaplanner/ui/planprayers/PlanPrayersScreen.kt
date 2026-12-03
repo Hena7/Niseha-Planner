@@ -67,13 +67,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.prayers.ConfessionalPrayersCatalog
-import com.example.nisehaplanner.data.preferences.ReminderSchedule
-import com.example.nisehaplanner.worker.ReminderType
+import com.example.nisehaplanner.data.preferences.CustomReminder
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -90,14 +90,11 @@ fun PlanPrayersScreen(
     val latestConfession by viewModel.latestConfession.collectAsStateWithLifecycle()
     val daysSince by viewModel.daysSinceLastConfession.collectAsStateWithLifecycle()
     val penanceNotes by viewModel.penanceNotes.collectAsStateWithLifecycle()
-    val confessionReminder by viewModel.confessionReminder.collectAsStateWithLifecycle()
-    val prayerReminder by viewModel.prayerReminder.collectAsStateWithLifecycle()
+    val customReminders by viewModel.customReminders.collectAsStateWithLifecycle()
 
     var newPenanceTitle by remember { mutableStateOf("") }
-    var editingReminderType by remember { mutableStateOf<ReminderType?>(null) }
-    var pendingPermissionReminder by remember {
-        mutableStateOf<Pair<ReminderType, ReminderSchedule>?>(null)
-    }
+    var editingReminder by remember { mutableStateOf<CustomReminder?>(null) }
+    var pendingPermissionReminder by remember { mutableStateOf<CustomReminder?>(null) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -105,18 +102,16 @@ fun PlanPrayersScreen(
         val pending = pendingPermissionReminder
         pendingPermissionReminder = null
         if (pending != null) {
-            val (type, schedule) = pending
-            viewModel.updateReminderSchedule(
-                type = type,
-                schedule = schedule.copy(enabled = isGranted),
+            viewModel.saveCustomReminder(
+                reminder = pending.copy(enabled = isGranted),
                 context = context
             )
         }
     }
 
-    fun applyReminderWithPermissionCheck(type: ReminderType, schedule: ReminderSchedule) {
-        if (!schedule.enabled) {
-            viewModel.updateReminderSchedule(type, schedule, context)
+    fun applyReminderWithPermissionCheck(reminder: CustomReminder) {
+        if (!reminder.enabled) {
+            viewModel.saveCustomReminder(reminder, context)
             return
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -125,29 +120,21 @@ fun PlanPrayersScreen(
                 Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
             if (!hasPermission) {
-                pendingPermissionReminder = type to schedule
+                pendingPermissionReminder = reminder
                 permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 return
             }
         }
-        viewModel.updateReminderSchedule(type, schedule, context)
+        viewModel.saveCustomReminder(reminder, context)
     }
 
-    editingReminderType?.let { type ->
-        val initialSchedule = when (type) {
-            ReminderType.CONFESSION -> confessionReminder
-            ReminderType.PRAYER -> prayerReminder
-        }
-        ReminderScheduleDialog(
-            type = type,
-            initialSchedule = initialSchedule,
-            onDismiss = { editingReminderType = null },
+    editingReminder?.let { target ->
+        CustomReminderDialog(
+            initialReminder = target,
+            onDismiss = { editingReminder = null },
             onSave = { updated ->
-                editingReminderType = null
-                applyReminderWithPermissionCheck(
-                    type = type,
-                    schedule = updated.copy(enabled = true)
-                )
+                editingReminder = null
+                applyReminderWithPermissionCheck(updated.copy(enabled = true))
             }
         )
     }
@@ -217,26 +204,52 @@ fun PlanPrayersScreen(
             }
         }
 
-        // Reminder Scheduler Card (Confession & Prayer day/time reminders)
+        // Customizable Notification Scheduler Section
         item {
             Spacer(modifier = Modifier.height(4.dp))
             Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 4.dp)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.NotificationsActive,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.size(19.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.reminder_settings),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Rounded.NotificationsActive,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(19.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.reminder_settings),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                TextButton(
+                    onClick = {
+                        editingReminder = CustomReminder(
+                            id = 0,
+                            name = "",
+                            message = "",
+                            enabled = true,
+                            dayOfWeek = Calendar.SATURDAY,
+                            hour = 9,
+                            minute = 0
+                        )
+                    },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.add_custom_reminder),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(4.dp))
             Card(
@@ -249,32 +262,31 @@ fun PlanPrayersScreen(
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    ReminderScheduleRow(
-                        title = stringResource(R.string.confession_reminder_title),
-                        schedule = confessionReminder,
-                        onToggle = { enabled ->
-                            applyReminderWithPermissionCheck(
-                                type = ReminderType.CONFESSION,
-                                schedule = confessionReminder.copy(enabled = enabled)
+                    if (customReminders.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.reminder_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    } else {
+                        customReminders.forEachIndexed { index, reminder ->
+                            CustomReminderRow(
+                                reminder = reminder,
+                                onToggle = { enabled ->
+                                    applyReminderWithPermissionCheck(reminder.copy(enabled = enabled))
+                                },
+                                onEdit = { editingReminder = reminder },
+                                onDelete = { viewModel.deleteCustomReminder(reminder.id, context) }
                             )
-                        },
-                        onEditSchedule = { editingReminderType = ReminderType.CONFESSION }
-                    )
-                    HorizontalDivider(
-                        thickness = 0.6.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                    ReminderScheduleRow(
-                        title = stringResource(R.string.prayer_reminder_title),
-                        schedule = prayerReminder,
-                        onToggle = { enabled ->
-                            applyReminderWithPermissionCheck(
-                                type = ReminderType.PRAYER,
-                                schedule = prayerReminder.copy(enabled = enabled)
-                            )
-                        },
-                        onEditSchedule = { editingReminderType = ReminderType.PRAYER }
-                    )
+                            if (index < customReminders.lastIndex) {
+                                HorizontalDivider(
+                                    thickness = 0.6.dp,
+                                    color = MaterialTheme.colorScheme.outlineVariant
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -436,20 +448,21 @@ fun PlanPrayersScreen(
 }
 
 @Composable
-private fun ReminderScheduleRow(
-    title: String,
-    schedule: ReminderSchedule,
+private fun CustomReminderRow(
+    reminder: CustomReminder,
     onToggle: (Boolean) -> Unit,
-    onEditSchedule: () -> Unit
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
 ) {
     val context = LocalContext.current
-    val dayLabel = reminderDayLabel(schedule.dayOfWeek, context)
-    val timeLabel = formatReminderTime(schedule.hour, schedule.minute, context)
+    val dayLabel = reminderDayLabel(reminder.dayOfWeek, context)
+    val timeLabel = formatReminderTime(reminder.hour, reminder.minute, context)
+    val displayTitle = reminder.name.ifBlank { stringResource(R.string.default_reminder_name) }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onEditSchedule() }
+            .clickable { onEdit() }
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -460,38 +473,59 @@ private fun ReminderScheduleRow(
                 .padding(end = 12.dp)
         ) {
             Text(
-                text = title,
+                text = displayTitle,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(3.dp))
+            if (reminder.message.isNotBlank()) {
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = reminder.message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = if (schedule.enabled) {
+                text = if (reminder.enabled) {
                     "$dayLabel • $timeLabel"
                 } else {
                     "$dayLabel • $timeLabel (${stringResource(R.string.reminder_off)})"
                 },
                 style = MaterialTheme.typography.bodySmall,
-                fontWeight = if (schedule.enabled) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (schedule.enabled) {
+                fontWeight = if (reminder.enabled) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (reminder.enabled) {
                     MaterialTheme.colorScheme.secondary
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 }
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.reminder_edit_schedule),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    textDecoration = TextDecoration.Underline
-                ),
-                color = MaterialTheme.colorScheme.primary
-            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(
+                    text = stringResource(R.string.reminder_edit_schedule),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        textDecoration = TextDecoration.Underline
+                    ),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable { onEdit() }
+                )
+                Text(
+                    text = stringResource(R.string.reminder_delete),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        textDecoration = TextDecoration.Underline
+                    ),
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.clickable { onDelete() }
+                )
+            }
         }
 
         Switch(
-            checked = schedule.enabled,
+            checked = reminder.enabled,
             onCheckedChange = onToggle
         )
     }
@@ -499,18 +533,20 @@ private fun ReminderScheduleRow(
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun ReminderScheduleDialog(
-    type: ReminderType,
-    initialSchedule: ReminderSchedule,
+private fun CustomReminderDialog(
+    initialReminder: CustomReminder,
     onDismiss: () -> Unit,
-    onSave: (ReminderSchedule) -> Unit
+    onSave: (CustomReminder) -> Unit
 ) {
     val context = LocalContext.current
-    var selectedDay by remember(type, initialSchedule) { mutableIntStateOf(initialSchedule.dayOfWeek) }
+    var name by remember(initialReminder) { mutableStateOf(initialReminder.name) }
+    var message by remember(initialReminder) { mutableStateOf(initialReminder.message) }
+    var showNameError by remember { mutableStateOf(false) }
+    var selectedDay by remember(initialReminder) { mutableIntStateOf(initialReminder.dayOfWeek) }
     var useTextInput by remember { mutableStateOf(false) }
     val timePickerState = rememberTimePickerState(
-        initialHour = initialSchedule.hour,
-        initialMinute = initialSchedule.minute,
+        initialHour = initialReminder.hour,
+        initialMinute = initialReminder.minute,
         is24Hour = DateFormat.is24HourFormat(context)
     )
 
@@ -525,9 +561,10 @@ private fun ReminderScheduleDialog(
         Calendar.SATURDAY to R.string.reminder_day_saturday
     )
 
-    val dialogTitle = when (type) {
-        ReminderType.CONFESSION -> stringResource(R.string.confession_reminder_title)
-        ReminderType.PRAYER -> stringResource(R.string.prayer_reminder_title)
+    val dialogTitle = if (initialReminder.id <= 0) {
+        stringResource(R.string.reminder_dialog_add_title)
+    } else {
+        stringResource(R.string.reminder_dialog_edit_title)
     }
 
     AlertDialog(
@@ -545,6 +582,42 @@ private fun ReminderScheduleDialog(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
             ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = {
+                        name = it
+                        if (showNameError && it.isNotBlank()) {
+                            showNameError = false
+                        }
+                    },
+                    label = { Text(stringResource(R.string.reminder_name_label)) },
+                    placeholder = { Text(stringResource(R.string.reminder_name_placeholder)) },
+                    isError = showNameError,
+                    supportingText = if (showNameError) {
+                        { Text(stringResource(R.string.reminder_name_required)) }
+                    } else {
+                        null
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                OutlinedTextField(
+                    value = message,
+                    onValueChange = { message = it },
+                    label = { Text(stringResource(R.string.reminder_message_label)) },
+                    placeholder = { Text(stringResource(R.string.reminder_message_placeholder)) },
+                    minLines = 2,
+                    maxLines = 4,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
                 Text(
                     text = stringResource(R.string.reminder_select_day),
                     style = MaterialTheme.typography.labelLarge,
@@ -609,8 +682,15 @@ private fun ReminderScheduleDialog(
         confirmButton = {
             Button(
                 onClick = {
+                    val trimmedName = name.trim()
+                    if (trimmedName.isBlank()) {
+                        showNameError = true
+                        return@Button
+                    }
                     onSave(
-                        initialSchedule.copy(
+                        initialReminder.copy(
+                            name = trimmedName,
+                            message = message.trim(),
                             dayOfWeek = selectedDay,
                             hour = timePickerState.hour,
                             minute = timePickerState.minute

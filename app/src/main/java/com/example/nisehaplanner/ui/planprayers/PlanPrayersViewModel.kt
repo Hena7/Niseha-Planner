@@ -6,16 +6,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.nisehaplanner.data.local.entity.ConfessionHistory
 import com.example.nisehaplanner.data.local.entity.PenanceNote
-import com.example.nisehaplanner.data.preferences.ReminderSchedule
+import com.example.nisehaplanner.data.preferences.CustomReminder
 import com.example.nisehaplanner.data.repository.PlannerRepository
-import com.example.nisehaplanner.worker.ReminderType
 import com.example.nisehaplanner.worker.ReminderWorker
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
 class PlanPrayersViewModel(
@@ -45,28 +43,11 @@ class PlanPrayersViewModel(
         initialValue = emptyList()
     )
 
-    val confessionReminder: StateFlow<ReminderSchedule> =
-        repository.userPreferencesRepository.confessionReminder.stateIn(
+    val customReminders: StateFlow<List<CustomReminder>> =
+        repository.userPreferencesRepository.customReminders.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = ReminderSchedule(
-                enabled = false,
-                dayOfWeek = Calendar.SATURDAY,
-                hour = 9,
-                minute = 0
-            )
-        )
-
-    val prayerReminder: StateFlow<ReminderSchedule> =
-        repository.userPreferencesRepository.prayerReminder.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = ReminderSchedule(
-                enabled = false,
-                dayOfWeek = 0,
-                hour = 6,
-                minute = 0
-            )
+            initialValue = emptyList()
         )
 
     fun addPenanceNote(titleAm: String) {
@@ -88,21 +69,36 @@ class PlanPrayersViewModel(
         }
     }
 
-    fun updateReminderSchedule(
-        type: ReminderType,
-        schedule: ReminderSchedule,
-        context: Context
-    ) {
+    fun saveCustomReminder(reminder: CustomReminder, context: Context) {
         viewModelScope.launch {
-            when (type) {
-                ReminderType.CONFESSION -> repository.userPreferencesRepository.setConfessionReminder(schedule)
-                ReminderType.PRAYER -> repository.userPreferencesRepository.setPrayerReminder(schedule)
-            }
-            if (schedule.enabled) {
-                ReminderWorker.scheduleReminder(context, type, schedule)
+            val current = repository.userPreferencesRepository.getCustomRemindersSnapshot()
+            val savedReminder = if (reminder.id <= 0) {
+                val nextId = (current.maxOfOrNull { it.id } ?: 0) + 1
+                reminder.copy(id = nextId)
             } else {
-                ReminderWorker.cancelReminder(context, type)
+                reminder
             }
+            val exists = current.any { it.id == savedReminder.id }
+            val updated = if (exists) {
+                current.map { if (it.id == savedReminder.id) savedReminder else it }
+            } else {
+                current + savedReminder
+            }
+            repository.userPreferencesRepository.saveCustomReminders(updated)
+            ReminderWorker.scheduleReminder(context, savedReminder)
+        }
+    }
+
+    fun toggleReminderEnabled(reminder: CustomReminder, enabled: Boolean, context: Context) {
+        saveCustomReminder(reminder.copy(enabled = enabled), context)
+    }
+
+    fun deleteCustomReminder(reminderId: Int, context: Context) {
+        viewModelScope.launch {
+            val current = repository.userPreferencesRepository.getCustomRemindersSnapshot()
+            val updated = current.filterNot { it.id == reminderId }
+            repository.userPreferencesRepository.saveCustomReminders(updated)
+            ReminderWorker.cancelReminder(context, reminderId)
         }
     }
 }

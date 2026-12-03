@@ -55,9 +55,18 @@
 
     <string name="last_confession_date">የመጨረሻው ንስሐ ቀን: %1$s</string>
     <string name="no_confession_history">እስካሁን የተመዘገበ ንስሐ የለም</string>
-    <string name="reminder_settings">የንስሐ እና የጸሎት ማስታወሻ</string>
-    <string name="confession_reminder_title">የንስሐ ማስታወሻ</string>
-    <string name="prayer_reminder_title">የጸሎት ማስታወሻ</string>
+    <string name="reminder_settings">የማስታወሻ መርሐ ግብር</string>
+    <string name="default_reminder_name">የንስሐ ዝግጅት ማስታወሻ</string>
+    <string name="default_reminder_message">ለንስሐ መመርመሪያና ለመንፈሳዊ ዝግጅት የመደቡት ሰዓት ደርሷል።</string>
+    <string name="add_custom_reminder">+ ማስታወሻ ጨምር</string>
+    <string name="reminder_dialog_add_title">አዲስ ማስታወሻ ጨምር</string>
+    <string name="reminder_dialog_edit_title">ማስታወሻ አስተካክል</string>
+    <string name="reminder_name_label">የማስታወሻ ስም</string>
+    <string name="reminder_name_placeholder">ለምሳሌ፦ የንስሐ ዝግጅት</string>
+    <string name="reminder_message_label">ምን እንዲያስታውስዎት ይፈልጋሉ?</string>
+    <string name="reminder_message_placeholder">ለምሳሌ፦ ሕሊናዬን መርምሬ ለንስሐ ልዘጋጅ...</string>
+    <string name="reminder_name_required">እባክዎ የማስታወሻውን ስም ያስገቡ</string>
+    <string name="reminder_empty">ምንም የተዘጋጀ ማስታወሻ የለም። አዲስ ማስታወሻ መጨመር ይችላሉ።</string>
     <string name="reminder_off">ጠፍቷል</string>
     <string name="reminder_daily">በየቀኑ</string>
     <string name="reminder_day_sunday">እሑድ</string>
@@ -70,15 +79,11 @@
     <string name="reminder_select_day">ቀን ይምረጡ</string>
     <string name="reminder_select_time">ሰዓት ይምረጡ</string>
     <string name="reminder_save">አስቀምጥ</string>
-    <string name="reminder_edit_schedule">ቀንና ሰዓት አስተካክል</string>
+    <string name="reminder_edit_schedule">አስተካክል</string>
+    <string name="reminder_delete">አጥፋ</string>
     <string name="reminder_time_morning">ጠዋት</string>
     <string name="reminder_time_afternoon">ከሰዓት</string>
     <string name="reminder_time_evening">ማታ</string>
-    <string name="enable_reminder">ሳምንታዊ የንስሐ ማስታወሻ አብራ</string>
-    <string name="reminder_discreet_title">የግል መንፈሳዊ ማስታወሻ</string>
-    <string name="reminder_discreet_body">ለንስሐ መመርመሪያና ለመንፈሳዊ ዝግጅት የመደቡት ሰዓት ደርሷል።</string>
-    <string name="prayer_reminder_notif_title">የግል የጸሎት ማስታወሻ</string>
-    <string name="prayer_reminder_notif_body">የጸሎት ሰዓትዎ ደርሷል፤ የንስሐ ጸሎቶችንና መዝሙራትን በጸጥታ ያንብቡ።</string>
 
     <string name="penance_section_title">የቀኖና እና የሕይወት ዕቅድ ማስታወሻ</string>
     <string name="add_penance">አዲስ ቀኖና/ዕቅድ ጨምር</string>
