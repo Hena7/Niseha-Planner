@@ -75,6 +75,8 @@ import com.example.nisehaplanner.data.bible.BibleVersesCatalog
 import com.example.nisehaplanner.ui.components.GlassCard
 import com.example.nisehaplanner.ui.components.PersonalNoteDialog
 import com.example.nisehaplanner.ui.components.QuoteCard
+import com.example.nisehaplanner.ui.components.StaggeredEntrance
+import com.example.nisehaplanner.ui.components.rememberScreenVisible
 import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -109,6 +111,7 @@ fun AssessmentQuestionnaireScreen(
     val isLastQuestion = safeIndex == questions.lastIndex
     val isDark = LocalIsDarkTheme.current
     val haptics = LocalHapticFeedback.current
+    val visible = rememberScreenVisible()
 
     var showNoteDialog by remember(currentSin.id) { mutableStateOf(false) }
     var selectedRefLabel by remember(currentSin.id) { mutableStateOf<String?>(null) }
@@ -154,53 +157,58 @@ fun AssessmentQuestionnaireScreen(
                 .padding(top = 14.dp, bottom = 14.dp)
         ) {
             // Top Category & Progress Row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = stringResource(R.string.category_prefix, partTitle),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f)
-                )
+            StaggeredEntrance(visible = visible, index = 0) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.category_prefix, partTitle),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f)
+                        )
 
-                Text(
-                    text = stringResource(R.string.question_progress, safeIndex + 1, totalCount),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.secondary
-                )
+                        Text(
+                            text = stringResource(R.string.question_progress, safeIndex + 1, totalCount),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+
+                    if (currentSin.relatedCommandmentAm.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = currentSin.relatedCommandmentAm,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    LinearProgressIndicator(
+                        progress = { animatedProgress },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(5.dp)
+                            .clip(RoundedCornerShape(50)),
+                        color = MaterialTheme.colorScheme.secondary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        strokeCap = StrokeCap.Round
+                    )
+                }
             }
-
-            if (currentSin.relatedCommandmentAm.isNotBlank()) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = currentSin.relatedCommandmentAm,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            LinearProgressIndicator(
-                progress = { animatedProgress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(5.dp)
-                    .clip(RoundedCornerShape(50)),
-                color = MaterialTheme.colorScheme.secondary,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                strokeCap = StrokeCap.Round
-            )
 
             Spacer(modifier = Modifier.height(14.dp))
 
             // Central Question Card (animates only when moving between questions, not on decision clicks)
-            AnimatedContent(
+            StaggeredEntrance(visible = visible, index = 1) {
+                AnimatedContent(
                 targetState = currentSin.id,
                 transitionSpec = {
                     val direction = if (movingForward) 1 else -1
@@ -279,37 +287,40 @@ fun AssessmentQuestionnaireScreen(
                     }
                 }
             }
+            }
 
             Spacer(modifier = Modifier.height(14.dp))
 
             // Decision Cards: Righteous vs Repenting
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                DecisionCard(
-                    prefix = stringResource(R.string.decision_righteous_prefix),
-                    label = stringResource(R.string.decision_righteous_label),
-                    isSelected = isRighteousSelected,
-                    accentColor = righteousAccent,
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        viewModel.markRighteous(currentSin)
-                    },
-                    modifier = Modifier.weight(1f)
-                )
+            StaggeredEntrance(visible = visible, index = 2) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    DecisionCard(
+                        prefix = stringResource(R.string.decision_righteous_prefix),
+                        label = stringResource(R.string.decision_righteous_label),
+                        isSelected = isRighteousSelected,
+                        accentColor = righteousAccent,
+                        onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            viewModel.markRighteous(currentSin)
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
 
-                DecisionCard(
-                    prefix = stringResource(R.string.decision_repenting_prefix),
-                    label = stringResource(R.string.decision_repenting_label),
-                    isSelected = isRepentingSelected,
-                    accentColor = repentingAccent,
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onProtectAction { viewModel.markRepenting(currentSin) }
-                    },
-                    modifier = Modifier.weight(1f)
-                )
+                    DecisionCard(
+                        prefix = stringResource(R.string.decision_repenting_prefix),
+                        label = stringResource(R.string.decision_repenting_label),
+                        isSelected = isRepentingSelected,
+                        accentColor = repentingAccent,
+                        onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onProtectAction { viewModel.markRepenting(currentSin) }
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -408,69 +419,73 @@ fun AssessmentQuestionnaireScreen(
         }
 
         // Bottom Previous / Next-Submit Row
-        HorizontalDivider(
-            thickness = 0.75.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-        )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            OutlinedButton(
-                onClick = {
-                    movingForward = false
-                    viewModel.previousQuestion()
-                },
-                enabled = safeIndex > 0,
-                shape = RoundedCornerShape(14.dp),
-                contentPadding = PaddingValues(vertical = 13.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+        StaggeredEntrance(visible = visible, index = 3) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                HorizontalDivider(
+                    thickness = 0.75.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.action_previous),
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-
-            Button(
-                onClick = {
-                    if (isLastQuestion) {
-                        onProtectAction { onFinishAssessment() }
-                    } else {
-                        movingForward = true
-                        viewModel.nextQuestion()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            movingForward = false
+                            viewModel.previousQuestion()
+                        },
+                        enabled = safeIndex > 0,
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(vertical = 13.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.action_previous),
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
-                },
-                shape = RoundedCornerShape(14.dp),
-                contentPadding = PaddingValues(vertical = 13.dp),
-                modifier = Modifier.weight(1.3f)
-            ) {
-                Text(
-                    text = if (isLastQuestion) {
-                        stringResource(R.string.action_submit)
-                    } else {
-                        stringResource(R.string.action_next)
-                    },
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Icon(
-                    imageVector = if (isLastQuestion) {
-                        Icons.Rounded.TaskAlt
-                    } else {
-                        Icons.AutoMirrored.Rounded.ArrowForward
-                    },
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
+
+                    Button(
+                        onClick = {
+                            if (isLastQuestion) {
+                                onProtectAction { onFinishAssessment() }
+                            } else {
+                                movingForward = true
+                                viewModel.nextQuestion()
+                            }
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(vertical = 13.dp),
+                        modifier = Modifier.weight(1.3f)
+                    ) {
+                        Text(
+                            text = if (isLastQuestion) {
+                                stringResource(R.string.action_submit)
+                            } else {
+                                stringResource(R.string.action_next)
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Icon(
+                            imageVector = if (isLastQuestion) {
+                                Icons.Rounded.TaskAlt
+                            } else {
+                                Icons.AutoMirrored.Rounded.ArrowForward
+                            },
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
             }
         }
     }

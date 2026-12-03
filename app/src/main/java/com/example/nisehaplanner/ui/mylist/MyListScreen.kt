@@ -63,6 +63,8 @@ import com.example.nisehaplanner.data.local.entity.SinItem
 import com.example.nisehaplanner.ui.components.AddCustomSinDialog
 import com.example.nisehaplanner.ui.components.GlassCard
 import com.example.nisehaplanner.ui.components.SinCard
+import com.example.nisehaplanner.ui.components.StaggeredEntrance
+import com.example.nisehaplanner.ui.components.rememberScreenVisible
 
 @Composable
 fun MyListScreen(
@@ -74,6 +76,7 @@ fun MyListScreen(
     val selectedSins by viewModel.selectedSins.collectAsStateWithLifecycle()
     val isConfessionMode by viewModel.isConfessionMode.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
+    val visible = rememberScreenVisible()
 
     var showAddCustomDialog by remember { mutableStateOf(false) }
     var showWipeConfirmDialog by remember { mutableStateOf(false) }
@@ -259,135 +262,145 @@ fun MyListScreen(
             Spacer(modifier = Modifier.height(10.dp))
 
             // Action Buttons Header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                FilledTonalButton(
-                    onClick = { viewModel.toggleConfessionMode() },
-                    shape = RoundedCornerShape(14.dp),
-                    enabled = selectedSins.isNotEmpty(),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    ),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
-                    modifier = Modifier.weight(1f)
+            StaggeredEntrance(visible = visible, index = 0) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.AutoStories,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.confession_mode),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+                    FilledTonalButton(
+                        onClick = { viewModel.toggleConfessionMode() },
+                        shape = RoundedCornerShape(14.dp),
+                        enabled = selectedSins.isNotEmpty(),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoStories,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.confession_mode),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
 
-                Button(
-                    onClick = { onProtectAction { showAddCustomDialog = true } },
-                    shape = RoundedCornerShape(14.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.add_custom_sin),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Button(
+                        onClick = { onProtectAction { showAddCustomDialog = true } },
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.add_custom_sin),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
 
             if (selectedSins.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(10.dp))
-                FilledTonalButton(
-                    onClick = { showWipeConfirmDialog = true },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    ),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.TaskAlt,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.complete_confession),
-                        fontWeight = FontWeight.Bold
-                    )
+                StaggeredEntrance(visible = visible, index = 1) {
+                    FilledTonalButton(
+                        onClick = { showWipeConfirmDialog = true },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        ),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.TaskAlt,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.complete_confession),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
             // List of Sins
-            if (selectedSins.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
+            StaggeredEntrance(
+                visible = visible,
+                index = if (selectedSins.isNotEmpty()) 2 else 1,
+                modifier = Modifier.weight(1f)
+            ) {
+                if (selectedSins.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.FactCheck,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(44.dp)
-                        )
-                        Spacer(modifier = Modifier.height(14.dp))
-                        Text(
-                            text = stringResource(R.string.my_list_empty),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        FilledTonalButton(
-                            shape = RoundedCornerShape(50),
-                            onClick = onExploreClick
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ManageSearch,
+                                imageVector = Icons.AutoMirrored.Rounded.FactCheck,
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp)
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(44.dp)
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.tab_examine))
+                            Spacer(modifier = Modifier.height(14.dp))
+                            Text(
+                                text = stringResource(R.string.my_list_empty),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            FilledTonalButton(
+                                shape = RoundedCornerShape(50),
+                                onClick = onExploreClick
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ManageSearch,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.tab_examine))
+                            }
                         }
                     }
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(top = 2.dp, bottom = 24.dp)
-                ) {
-                    items(selectedSins, key = { it.id }) { sin ->
-                        SinCard(
-                            sin = sin,
-                            onToggleSelect = { pendingDeselectSin = sin },
-                            onUpdateNote = { note -> viewModel.updatePersonalNote(sin.id, note) },
-                            onProtectAction = onProtectAction,
-                            modifier = Modifier.animateItem()
-                        )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(top = 2.dp, bottom = 24.dp)
+                    ) {
+                        items(selectedSins, key = { it.id }) { sin ->
+                            SinCard(
+                                sin = sin,
+                                onToggleSelect = { pendingDeselectSin = sin },
+                                onUpdateNote = { note -> viewModel.updatePersonalNote(sin.id, note) },
+                                onProtectAction = onProtectAction,
+                                modifier = Modifier.animateItem()
+                            )
+                        }
                     }
                 }
             }

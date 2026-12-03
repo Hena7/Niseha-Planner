@@ -28,6 +28,8 @@ import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.prayers.ConfessionalPrayer
 import com.example.nisehaplanner.data.prayers.ConfessionalPrayersCatalog
 import com.example.nisehaplanner.ui.components.GlassCard
+import com.example.nisehaplanner.ui.components.StaggeredEntrance
+import com.example.nisehaplanner.ui.components.rememberScreenVisible
 import com.example.nisehaplanner.ui.theme.EthiopicSerifFamily
 
 @Composable
@@ -36,6 +38,8 @@ fun PrayersListScreen(
     prayers: List<ConfessionalPrayer> = ConfessionalPrayersCatalog.prayers,
     modifier: Modifier = Modifier
 ) {
+    val visible = rememberScreenVisible()
+
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -43,32 +47,37 @@ fun PrayersListScreen(
         contentPadding = PaddingValues(top = 24.dp, bottom = 32.dp)
     ) {
         item {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = stringResource(R.string.prayers_section_title),
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontFamily = EthiopicSerifFamily
-                    ),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = stringResource(R.string.prayers_list_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
+            StaggeredEntrance(visible = visible, index = 0) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = stringResource(R.string.prayers_section_title),
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontFamily = EthiopicSerifFamily
+                            ),
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.prayers_list_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(22.dp))
+                }
             }
-            Spacer(modifier = Modifier.height(22.dp))
         }
 
         item {
-            GlassCard(
+            StaggeredEntrance(visible = visible, index = 1) {
+                GlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
                 isHighlighted = true
@@ -97,6 +106,7 @@ fun PrayersListScreen(
                         }
                     }
                 }
+            }
             }
         }
     }

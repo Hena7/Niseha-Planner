@@ -74,6 +74,8 @@ import com.example.nisehaplanner.data.security.CryptoEngine
 import com.example.nisehaplanner.data.security.UnlockResult
 import com.example.nisehaplanner.ui.components.GlassBox
 import com.example.nisehaplanner.ui.components.GlassCard
+import com.example.nisehaplanner.ui.components.StaggeredEntrance
+import com.example.nisehaplanner.ui.components.rememberScreenVisible
 import com.example.nisehaplanner.ui.theme.EthiopicSerifFamily
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -96,6 +98,7 @@ fun BiometricLockScreen(
     val coroutineScope = rememberCoroutineScope()
     val cardBringIntoView = remember { BringIntoViewRequester() }
     val shakeOffset = remember { Animatable(0f) }
+    val visible = rememberScreenVisible()
 
     var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
@@ -185,46 +188,53 @@ fun BiometricLockScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        GlassBox(
-            shape = RoundedCornerShape(24.dp),
-            isHighlighted = true,
-            modifier = Modifier.size(88.dp)
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_confession_banner),
-                contentDescription = stringResource(R.string.app_name),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(6.dp)
-                    .clip(RoundedCornerShape(18.dp)),
-                contentScale = ContentScale.Crop
-            )
+        StaggeredEntrance(visible = visible, index = 0) {
+            GlassBox(
+                shape = RoundedCornerShape(24.dp),
+                isHighlighted = true,
+                modifier = Modifier.size(88.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_confession_banner),
+                    contentDescription = stringResource(R.string.app_name),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(6.dp)
+                        .clip(RoundedCornerShape(18.dp)),
+                    contentScale = ContentScale.Crop
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        Text(
-            text = stringResource(R.string.lock_screen_title),
-            style = MaterialTheme.typography.titleLarge.copy(
-                fontFamily = EthiopicSerifFamily
-            ),
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center
-        )
+        StaggeredEntrance(visible = visible, index = 1) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = stringResource(R.string.lock_screen_title),
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = EthiopicSerifFamily
+                    ),
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    textAlign = TextAlign.Center
+                )
 
-        Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
-        Text(
-            text = stringResource(R.string.enter_password_label),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
+                Text(
+                    text = stringResource(R.string.enter_password_label),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        GlassCard(
+        StaggeredEntrance(visible = visible, index = 2) {
+            GlassCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .offset { IntOffset(shakeOffset.value.roundToInt(), 0) }
@@ -350,16 +360,19 @@ fun BiometricLockScreen(
                 }
             }
         }
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        TextButton(onClick = { showForgotDialog = true }) {
-            Text(
-                text = stringResource(R.string.forgot_password_button),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.error,
-                fontWeight = FontWeight.SemiBold
-            )
+        StaggeredEntrance(visible = visible, index = 3) {
+            TextButton(onClick = { showForgotDialog = true }) {
+                Text(
+                    text = stringResource(R.string.forgot_password_button),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.error,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
     }
 }

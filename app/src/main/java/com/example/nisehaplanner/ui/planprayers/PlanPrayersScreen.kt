@@ -81,6 +81,8 @@ import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.prayers.ConfessionalPrayersCatalog
 import com.example.nisehaplanner.data.preferences.CustomReminder
 import com.example.nisehaplanner.ui.components.GlassCard
+import com.example.nisehaplanner.ui.components.StaggeredEntrance
+import com.example.nisehaplanner.ui.components.rememberScreenVisible
 import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -96,6 +98,7 @@ fun PlanPrayersScreen(
 ) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
+    val visible = rememberScreenVisible()
     val latestConfession by viewModel.latestConfession.collectAsStateWithLifecycle()
     val daysSince by viewModel.daysSinceLastConfession.collectAsStateWithLifecycle()
     val penanceNotes by viewModel.penanceNotes.collectAsStateWithLifecycle()
@@ -157,7 +160,8 @@ fun PlanPrayersScreen(
     ) {
         // Days Since Last Confession Hero Card (Glass)
         item {
-            GlassCard(
+            StaggeredEntrance(visible = visible, index = 0) {
+                GlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
                 isHighlighted = true
@@ -207,11 +211,14 @@ fun PlanPrayersScreen(
                     }
                 }
             }
+            }
         }
 
         // Customizable Notification Scheduler Section
         item {
-            Spacer(modifier = Modifier.height(4.dp))
+            StaggeredEntrance(visible = visible, index = 1) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Spacer(modifier = Modifier.height(4.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -289,11 +296,15 @@ fun PlanPrayersScreen(
                     }
                 }
             }
+                }
+            }
         }
 
         // Penance & Plan Checklist Section
         item {
-            Spacer(modifier = Modifier.height(6.dp))
+            StaggeredEntrance(visible = visible, index = 2) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = stringResource(R.string.penance_section_title),
                 style = MaterialTheme.typography.titleMedium,
@@ -349,50 +360,56 @@ fun PlanPrayersScreen(
                     )
                 }
             }
+                }
+            }
         }
 
         if (penanceNotes.isEmpty()) {
             item {
-                Text(
-                    text = stringResource(R.string.penance_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
-                )
+                StaggeredEntrance(visible = visible, index = 3) {
+                    Text(
+                        text = stringResource(R.string.penance_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
+                    )
+                }
             }
         } else {
             items(penanceNotes, key = { it.id }) { penance ->
-                GlassCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animateItem(),
-                    shape = RoundedCornerShape(18.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                StaggeredEntrance(visible = visible, index = 3) {
+                    GlassCard(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateItem(),
+                        shape = RoundedCornerShape(18.dp)
                     ) {
-                        Checkbox(
-                            checked = penance.isCompleted,
-                            onCheckedChange = {
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                viewModel.togglePenanceCompletion(penance)
-                            }
-                        )
-                        Text(
-                            text = penance.titleAm,
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                textDecoration = if (penance.isCompleted) TextDecoration.LineThrough else TextDecoration.None
-                            ),
-                            color = if (penance.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f)
-                        )
-                        IconButton(onClick = { viewModel.deletePenanceNote(penance) }) {
-                            Icon(
-                                imageVector = Icons.Rounded.DeleteOutline,
-                                contentDescription = stringResource(R.string.cancel),
-                                tint = MaterialTheme.colorScheme.error.copy(alpha = 0.75f)
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(
+                                checked = penance.isCompleted,
+                                onCheckedChange = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    viewModel.togglePenanceCompletion(penance)
+                                }
                             )
+                            Text(
+                                text = penance.titleAm,
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    textDecoration = if (penance.isCompleted) TextDecoration.LineThrough else TextDecoration.None
+                                ),
+                                color = if (penance.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(onClick = { viewModel.deletePenanceNote(penance) }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.DeleteOutline,
+                                    contentDescription = stringResource(R.string.cancel),
+                                    tint = MaterialTheme.colorScheme.error.copy(alpha = 0.75f)
+                                )
+                            }
                         }
                     }
                 }
@@ -401,19 +418,24 @@ fun PlanPrayersScreen(
 
         // Prayers Section Header
         item {
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = stringResource(R.string.prayers_section_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
+            StaggeredEntrance(visible = visible, index = 4) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.prayers_section_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
+                }
+            }
         }
 
         // Prayers List Card (All 9 Amharic Confessional Prayers & Psalms)
         item {
-            GlassCard(
+            StaggeredEntrance(visible = visible, index = 5) {
+                GlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp)
             ) {
@@ -442,6 +464,7 @@ fun PlanPrayersScreen(
                         }
                     }
                 }
+            }
             }
         }
     }

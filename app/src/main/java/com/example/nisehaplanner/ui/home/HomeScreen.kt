@@ -1,18 +1,7 @@
 package com.example.nisehaplanner.ui.home
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -32,8 +21,6 @@ import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AssignmentTurnedIn
 import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,7 +28,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -59,6 +44,9 @@ import androidx.compose.ui.unit.dp
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.ui.components.DisclaimerDialog
 import com.example.nisehaplanner.ui.components.GlassCard
+import com.example.nisehaplanner.ui.components.PressScaleCard
+import com.example.nisehaplanner.ui.components.StaggeredEntrance
+import com.example.nisehaplanner.ui.components.rememberScreenVisible
 import com.example.nisehaplanner.ui.theme.EthiopicSerifFamily
 import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
 import java.util.Calendar
@@ -75,10 +63,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
     var showManualDisclaimer by remember { mutableStateOf(false) }
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        visible = true
-    }
+    val visible = rememberScreenVisible()
 
     val isDark = LocalIsDarkTheme.current
     val greetingRes = remember {
@@ -113,10 +98,7 @@ fun HomeScreen(
         ) {
             // Welcome Hero Card (Frosted Glass)
             item {
-                AnimatedVisibility(
-                    visible = visible,
-                    enter = fadeIn(tween(260)) + slideInVertically(tween(260)) { 18 }
-                ) {
+                StaggeredEntrance(visible = visible, index = 0) {
                     GlassCard(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(26.dp),
@@ -218,11 +200,8 @@ fun HomeScreen(
 
             // Primary Action Card: Start Self-Assessment
             item {
-                AnimatedVisibility(
-                    visible = visible,
-                    enter = fadeIn(tween(260, delayMillis = 60)) + slideInVertically(tween(260, delayMillis = 60)) { 20 }
-                ) {
-                    PressScaleActionCard(
+                StaggeredEntrance(visible = visible, index = 1) {
+                    PressScaleCard(
                         onClick = onStartSelfAssessment,
                         isHighlighted = true,
                         accentColor = MaterialTheme.colorScheme.secondary
@@ -266,11 +245,8 @@ fun HomeScreen(
 
             // Secondary Action Card: Confessional Prayers
             item {
-                AnimatedVisibility(
-                    visible = visible,
-                    enter = fadeIn(tween(260, delayMillis = 120)) + slideInVertically(tween(260, delayMillis = 120)) { 22 }
-                ) {
-                    PressScaleActionCard(
+                StaggeredEntrance(visible = visible, index = 2) {
+                    PressScaleCard(
                         onClick = onOpenPrayers
                     ) {
                         Row(
@@ -313,11 +289,8 @@ fun HomeScreen(
             // Quick Selected Sins Summary Row
             if (selectedSinsCount > 0) {
                 item {
-                    AnimatedVisibility(
-                        visible = visible,
-                        enter = fadeIn(tween(260, delayMillis = 170)) + slideInVertically(tween(260, delayMillis = 170)) { 24 }
-                    ) {
-                        PressScaleActionCard(
+                    StaggeredEntrance(visible = visible, index = 3) {
+                        PressScaleCard(
                             onClick = onOpenMyList
                         ) {
                             Row(
@@ -399,39 +372,4 @@ fun HomeScreen(
             }
         }
     }
-}
-
-@Composable
-private fun PressScaleActionCard(
-    onClick: () -> Unit,
-    isHighlighted: Boolean = false,
-    accentColor: Color? = null,
-    content: @Composable () -> Unit
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.985f else 1f,
-        animationSpec = tween(120),
-        label = "home_card_press_scale"
-    )
-
-    GlassCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clip(RoundedCornerShape(24.dp))
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick
-            ),
-        shape = RoundedCornerShape(24.dp),
-        isHighlighted = isHighlighted,
-        accentColor = accentColor,
-        content = { content() }
-    )
 }

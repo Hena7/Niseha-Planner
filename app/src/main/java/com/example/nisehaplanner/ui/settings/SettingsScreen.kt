@@ -65,6 +65,8 @@ import com.example.nisehaplanner.data.security.CryptoEngine
 import com.example.nisehaplanner.data.security.UnlockResult
 import com.example.nisehaplanner.ui.components.GlassBox
 import com.example.nisehaplanner.ui.components.GlassCard
+import com.example.nisehaplanner.ui.components.StaggeredEntrance
+import com.example.nisehaplanner.ui.components.rememberScreenVisible
 import com.example.nisehaplanner.ui.lock.BiometricHelper
 import com.example.nisehaplanner.ui.lock.PasswordRuleRow
 import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
@@ -85,6 +87,7 @@ fun SettingsScreen(
 
     val canUseBiometrics = remember { BiometricHelper.isBiometricAvailable(context) }
     var showChangePasswordDialog by remember { mutableStateOf(false) }
+    val visible = rememberScreenVisible()
 
     if (showChangePasswordDialog) {
         ChangePasswordDialog(
@@ -112,9 +115,11 @@ fun SettingsScreen(
     ) {
         // Security & Privacy Group
         item {
-            SettingsSectionTitle(title = stringResource(R.string.security_privacy))
-            Spacer(modifier = Modifier.height(6.dp))
-            GlassCard(
+            StaggeredEntrance(visible = visible, index = 0) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    SettingsSectionTitle(title = stringResource(R.string.security_privacy))
+                    Spacer(modifier = Modifier.height(6.dp))
+                    GlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp)
             ) {
@@ -233,13 +238,17 @@ fun SettingsScreen(
                     )
                 }
             }
+                }
+            }
         }
 
         // Appearance & Font Group
         item {
-            SettingsSectionTitle(title = stringResource(R.string.appearance))
-            Spacer(modifier = Modifier.height(6.dp))
-            GlassCard(
+            StaggeredEntrance(visible = visible, index = 1) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    SettingsSectionTitle(title = stringResource(R.string.appearance))
+                    Spacer(modifier = Modifier.height(6.dp))
+                    GlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp)
             ) {
@@ -306,13 +315,17 @@ fun SettingsScreen(
                     }
                 }
             }
+                }
+            }
         }
 
         // About App Section (ስለ መተግበሪያው)
         item {
-            SettingsSectionTitle(title = stringResource(R.string.about_app))
-            Spacer(modifier = Modifier.height(6.dp))
-            GlassCard(
+            StaggeredEntrance(visible = visible, index = 2) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    SettingsSectionTitle(title = stringResource(R.string.about_app))
+                    Spacer(modifier = Modifier.height(6.dp))
+                    GlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
                 isHighlighted = true
@@ -396,6 +409,8 @@ fun SettingsScreen(
                             )
                         }
                     }
+                }
+            }
                 }
             }
         }

@@ -24,4 +24,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "Niseha Planner"
 include(":app")
- 

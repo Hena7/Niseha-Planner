@@ -1,5 +1,10 @@
 package com.example.nisehaplanner.ui.lock
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +64,8 @@ import androidx.compose.ui.unit.dp
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.security.CryptoEngine
 import com.example.nisehaplanner.ui.components.GlassCard
+import com.example.nisehaplanner.ui.components.StaggeredEntrance
+import com.example.nisehaplanner.ui.components.rememberScreenVisible
 import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -79,6 +86,7 @@ fun SecuritySetupScreen(
     val coroutineScope = rememberCoroutineScope()
     val formBringIntoView = remember { BringIntoViewRequester() }
     val saveButtonBringIntoView = remember { BringIntoViewRequester() }
+    val visible = rememberScreenVisible()
 
     var step by remember { mutableStateOf(1) } // 1 = Create Password, 2 = Optional Biometric
     var password by remember { mutableStateOf("") }
@@ -112,39 +120,53 @@ fun SecuritySetupScreen(
             .padding(horizontal = 18.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (step == 1) {
-            Icon(
-                imageVector = Icons.Rounded.Shield,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(44.dp)
-            )
+        AnimatedContent(
+            targetState = step,
+            transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
+            label = "security_setup_step"
+        ) { currentStep ->
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                if (currentStep == 1) {
+                    StaggeredEntrance(visible = visible, index = 0) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(
+                                imageVector = Icons.Rounded.Shield,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(44.dp)
+                            )
 
-            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(12.dp))
 
-            Text(
-                text = stringResource(R.string.security_setup_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
+                            Text(
+                                text = stringResource(R.string.security_setup_title),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center
+                            )
 
-            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(6.dp))
 
-            Text(
-                text = if (showJitNotice) {
-                    stringResource(R.string.security_jit_notice)
-                } else {
-                    stringResource(R.string.security_setup_subtitle)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
+                            Text(
+                                text = if (showJitNotice) {
+                                    stringResource(R.string.security_jit_notice)
+                                } else {
+                                    stringResource(R.string.security_setup_subtitle)
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
-            GlassCard(
+                    StaggeredEntrance(visible = visible, index = 1) {
+                        GlassCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .bringIntoViewRequester(formBringIntoView),
@@ -254,103 +276,110 @@ fun SecuritySetupScreen(
                     )
                 }
             }
+                    }
 
-            Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(modifier = Modifier.height(18.dp))
 
-            Button(
-                onClick = { submitPassword() },
-                enabled = canSubmit,
-                shape = RoundedCornerShape(16.dp),
-                contentPadding = PaddingValues(vertical = 15.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .bringIntoViewRequester(saveButtonBringIntoView)
-            ) {
-                Text(
-                    text = stringResource(R.string.save_password_button),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+                    StaggeredEntrance(visible = visible, index = 2) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Button(
+                                onClick = { submitPassword() },
+                                enabled = canSubmit,
+                                shape = RoundedCornerShape(16.dp),
+                                contentPadding = PaddingValues(vertical = 15.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .bringIntoViewRequester(saveButtonBringIntoView)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.save_password_button),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
 
-            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
 
-            OutlinedButton(
-                onClick = onCancel,
-                shape = RoundedCornerShape(16.dp),
-                contentPadding = PaddingValues(vertical = 13.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.cancel))
-            }
-        } else {
-            // Optional Biometric Prompt Setup Step
-            Spacer(modifier = Modifier.height(24.dp))
-            Icon(
-                imageVector = Icons.Rounded.Fingerprint,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(56.dp)
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Text(
-                text = stringResource(R.string.biometric_setup_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Text(
-                text = stringResource(R.string.biometric_setup_desc),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            Button(
-                onClick = {
-                    BiometricHelper.showBiometricPrompt(
-                        context = context,
-                        onSucceeded = {
-                            onBiometricChoice(true)
-                            onSetupCompleted()
+                            OutlinedButton(
+                                onClick = onCancel,
+                                shape = RoundedCornerShape(16.dp),
+                                contentPadding = PaddingValues(vertical = 13.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(stringResource(R.string.cancel))
+                            }
                         }
+                    }
+                } else {
+                    // Optional Biometric Prompt Setup Step
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Icon(
+                        imageVector = Icons.Rounded.Fingerprint,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(56.dp)
                     )
-                },
-                shape = RoundedCornerShape(16.dp),
-                contentPadding = PaddingValues(vertical = 15.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Fingerprint,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.enable_biometric_button),
-                    fontWeight = FontWeight.Bold
-                )
-            }
 
-            Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
 
-            OutlinedButton(
-                onClick = {
-                    onBiometricChoice(false)
-                    onSetupCompleted()
-                },
-                shape = RoundedCornerShape(16.dp),
-                contentPadding = PaddingValues(vertical = 14.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.skip_biometric_button))
+                    Text(
+                        text = stringResource(R.string.biometric_setup_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Text(
+                        text = stringResource(R.string.biometric_setup_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(28.dp))
+
+                    Button(
+                        onClick = {
+                            BiometricHelper.showBiometricPrompt(
+                                context = context,
+                                onSucceeded = {
+                                    onBiometricChoice(true)
+                                    onSetupCompleted()
+                                }
+                            )
+                        },
+                        shape = RoundedCornerShape(16.dp),
+                        contentPadding = PaddingValues(vertical = 15.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Fingerprint,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.enable_biometric_button),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    OutlinedButton(
+                        onClick = {
+                            onBiometricChoice(false)
+                            onSetupCompleted()
+                        },
+                        shape = RoundedCornerShape(16.dp),
+                        contentPadding = PaddingValues(vertical = 14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.skip_biometric_button))
+                    }
+                }
             }
         }
     }

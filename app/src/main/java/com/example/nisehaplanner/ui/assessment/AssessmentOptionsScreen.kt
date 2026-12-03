@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.ui.components.GlassCard
+import com.example.nisehaplanner.ui.components.StaggeredEntrance
+import com.example.nisehaplanner.ui.components.rememberScreenVisible
 
 @Composable
 fun AssessmentOptionsScreen(
@@ -46,6 +48,7 @@ fun AssessmentOptionsScreen(
     val includeOver18 by viewModel.includeOver18.collectAsStateWithLifecycle()
     val includeMarried by viewModel.includeMarried.collectAsStateWithLifecycle()
     val includeServant by viewModel.includeServant.collectAsStateWithLifecycle()
+    val visible = rememberScreenVisible()
 
     Column(
         modifier = modifier
@@ -59,113 +62,123 @@ fun AssessmentOptionsScreen(
         ) {
             // Section 1: Self-Assessment Mode
             item {
-                Text(
-                    text = stringResource(R.string.assessment_options_section),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                GlassCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp)
-                ) {
-                    Column {
-                        ModeOptionRow(
-                            title = stringResource(R.string.assessment_option_guided),
-                            subtitle = stringResource(R.string.assessment_option_guided_desc),
-                            selected = selectedMode == AssessmentMode.GUIDED,
-                            onClick = { viewModel.setAssessmentMode(AssessmentMode.GUIDED) }
+                StaggeredEntrance(visible = visible, index = 0) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = stringResource(R.string.assessment_options_section),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 4.dp)
                         )
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            thickness = 0.75.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-                        )
-                        ModeOptionRow(
-                            title = stringResource(R.string.assessment_option_checklist),
-                            subtitle = stringResource(R.string.assessment_option_checklist_desc),
-                            selected = selectedMode == AssessmentMode.CHECKLIST,
-                            onClick = { viewModel.setAssessmentMode(AssessmentMode.CHECKLIST) }
-                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        GlassCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(24.dp)
+                        ) {
+                            Column {
+                                ModeOptionRow(
+                                    title = stringResource(R.string.assessment_option_guided),
+                                    subtitle = stringResource(R.string.assessment_option_guided_desc),
+                                    selected = selectedMode == AssessmentMode.GUIDED,
+                                    onClick = { viewModel.setAssessmentMode(AssessmentMode.GUIDED) }
+                                )
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    thickness = 0.75.dp,
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                                )
+                                ModeOptionRow(
+                                    title = stringResource(R.string.assessment_option_checklist),
+                                    subtitle = stringResource(R.string.assessment_option_checklist_desc),
+                                    selected = selectedMode == AssessmentMode.CHECKLIST,
+                                    onClick = { viewModel.setAssessmentMode(AssessmentMode.CHECKLIST) }
+                                )
+                            }
+                        }
                     }
                 }
             }
 
             // Section 2: Confession Guide Based On
             item {
-                Text(
-                    text = stringResource(R.string.assessment_guide_section),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                GlassCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp)
-                ) {
-                    Column {
-                        GuideSwitchRow(
-                            title = stringResource(R.string.guide_over_18),
-                            subtitle = stringResource(R.string.guide_over_18_desc),
-                            checked = includeOver18,
-                            onCheckedChange = { viewModel.setIncludeOver18(it) }
+                StaggeredEntrance(visible = visible, index = 1) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = stringResource(R.string.assessment_guide_section),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 4.dp)
                         )
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            thickness = 0.75.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-                        )
-                        GuideSwitchRow(
-                            title = stringResource(R.string.guide_married),
-                            subtitle = stringResource(R.string.guide_married_desc),
-                            checked = includeMarried,
-                            onCheckedChange = { viewModel.setIncludeMarried(it) }
-                        )
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            thickness = 0.75.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-                        )
-                        GuideSwitchRow(
-                            title = stringResource(R.string.guide_servant),
-                            subtitle = stringResource(R.string.guide_servant_desc),
-                            checked = includeServant,
-                            onCheckedChange = { viewModel.setIncludeServant(it) }
-                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        GlassCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(24.dp)
+                        ) {
+                            Column {
+                                GuideSwitchRow(
+                                    title = stringResource(R.string.guide_over_18),
+                                    subtitle = stringResource(R.string.guide_over_18_desc),
+                                    checked = includeOver18,
+                                    onCheckedChange = { viewModel.setIncludeOver18(it) }
+                                )
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    thickness = 0.75.dp,
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                                )
+                                GuideSwitchRow(
+                                    title = stringResource(R.string.guide_married),
+                                    subtitle = stringResource(R.string.guide_married_desc),
+                                    checked = includeMarried,
+                                    onCheckedChange = { viewModel.setIncludeMarried(it) }
+                                )
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    thickness = 0.75.dp,
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                                )
+                                GuideSwitchRow(
+                                    title = stringResource(R.string.guide_servant),
+                                    subtitle = stringResource(R.string.guide_servant_desc),
+                                    checked = includeServant,
+                                    onCheckedChange = { viewModel.setIncludeServant(it) }
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
 
-        Button(
-            onClick = {
-                if (selectedMode == AssessmentMode.GUIDED) {
-                    onContinueGuided()
-                } else {
-                    onContinueChecklist(includeOver18, includeMarried, includeServant)
-                }
-            },
-            shape = RoundedCornerShape(16.dp),
-            contentPadding = PaddingValues(vertical = 15.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 18.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.action_next),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
+        StaggeredEntrance(visible = visible, index = 2) {
+            Button(
+                onClick = {
+                    if (selectedMode == AssessmentMode.GUIDED) {
+                        onContinueGuided()
+                    } else {
+                        onContinueChecklist(includeOver18, includeMarried, includeServant)
+                    }
+                },
+                shape = RoundedCornerShape(16.dp),
+                contentPadding = PaddingValues(vertical = 15.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 18.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.action_next),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }

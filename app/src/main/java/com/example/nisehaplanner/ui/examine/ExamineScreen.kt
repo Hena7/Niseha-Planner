@@ -63,6 +63,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.ui.components.GlassBox
 import com.example.nisehaplanner.ui.components.SinCard
+import com.example.nisehaplanner.ui.components.StaggeredEntrance
+import com.example.nisehaplanner.ui.components.rememberScreenVisible
 import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
 
 data class CategoryFilter(val id: Int, val nameRes: Int)
@@ -88,6 +90,7 @@ fun ExamineScreen(
     val guideScope by viewModel.guideScope.collectAsStateWithLifecycle()
 
     val isDark = LocalIsDarkTheme.current
+    val visible = rememberScreenVisible()
     val listState = rememberLazyListState()
     var isHeaderVisible by remember { mutableStateOf(true) }
     var showFilters by remember { mutableStateOf(false) }
@@ -127,11 +130,12 @@ fun ExamineScreen(
             .fillMaxSize()
             .padding(horizontal = 16.dp)
     ) {
-        AnimatedVisibility(
-            visible = isHeaderVisible || sins.isEmpty(),
-            enter = fadeIn(tween(180)) + expandVertically(tween(200)),
-            exit = fadeOut(tween(150)) + shrinkVertically(tween(180))
-        ) {
+        StaggeredEntrance(visible = visible, index = 0) {
+            AnimatedVisibility(
+                visible = isHeaderVisible || sins.isEmpty(),
+                enter = fadeIn(tween(180)) + expandVertically(tween(200)),
+                exit = fadeOut(tween(150)) + shrinkVertically(tween(180))
+            ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -339,9 +343,15 @@ fun ExamineScreen(
                 }
             }
         }
+        }
 
         // Sin List
-        if (sins.isEmpty()) {
+        StaggeredEntrance(
+            visible = visible,
+            index = 1,
+            modifier = Modifier.weight(1f)
+        ) {
+            if (sins.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -387,14 +397,15 @@ fun ExamineScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)
             ) {
-                items(sins, key = { it.id }) { sin ->
-                    SinCard(
-                        sin = sin,
-                        onToggleSelect = { viewModel.toggleSinSelection(sin) },
-                        onUpdateNote = { note -> viewModel.updatePersonalNote(sin.id, note) },
-                        onProtectAction = onProtectAction,
-                        modifier = Modifier.animateItem()
-                    )
+                    items(sins, key = { it.id }) { sin ->
+                        SinCard(
+                            sin = sin,
+                            onToggleSelect = { viewModel.toggleSinSelection(sin) },
+                            onUpdateNote = { note -> viewModel.updatePersonalNote(sin.id, note) },
+                            onProtectAction = onProtectAction,
+                            modifier = Modifier.animateItem()
+                        )
+                    }
                 }
             }
         }
