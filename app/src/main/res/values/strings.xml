@@ -34,7 +34,7 @@
     <!-- My List Screen -->
     <string name="my_list_title">የመረጧቸው የንስሐ ኃጢአቶች</string>
     <string name="my_list_empty">እስካሁን የተመረጠ የንስሐ ኃጢአት የለም። በመመርመሪያው ክፍል ውስጥ ኃጢአቶችን መምረጥ ይችላሉ።</string>
-    <string name="confession_mode">የንስሐ ንባብ ሁነታ</string>
+    <string name="confession_mode">የንስሐ ንባብ ሁኔታ</string>
     <string name="confession_mode_subtitle">በጸጥታ ለማንበብ የተዘጋጀ</string>
     <string name="confession_mode_exit">ውጣ</string>
     <string name="add_custom_sin">አዲስ ኃጢአት/ማስታወሻ ጨምር</string>
@@ -101,8 +101,8 @@
     <!-- Settings Screen -->
     <string name="settings_title">ማስተካከያዎች</string>
     <string name="security_privacy">ደህንነት እና ምስጢራዊነት</string>
-    <string name="flag_secure_title">የማያ ገጽ ጥበቃ</string>
-    <string name="flag_secure_desc">የስክሪን ፎቶዎችንና መተግበሪያው በቅርብ ጊዜ መተግበሪያዎች ዝርዝር ውስጥ እንዳይታይ ይከለክላል።</string>
+    <string name="flag_secure_title">Screen Protection</string>
+    <string name="flag_secure_desc">Blocks screenshots and hides app preview in recent apps.</string>
     <string name="biometric_title">በጣት አሻራ / ፊት መክፈት</string>
     <string name="biometric_desc">መተግበሪያውን ለመክፈት የጣት አሻራ ወይም የፊት መለያ ይጠቀማል።</string>
     <string name="appearance">መልክ እና ቅርጸ-ቁምፊ</string>
@@ -134,7 +134,7 @@
     <string name="home_prayers_title">የንስሐ ጸሎቶች</string>
     <string name="home_prayers_desc">ከንስሐ በፊትና በኋላ የሚጸለዩ ጸሎቶች እና የንስሐ መዝሙራት</string>
     <string name="home_assessment_title">የግል መመርመሪያ ጀምር</string>
-    <string name="home_assessment_desc">በተመራ መጠይቅ ወይም በዝርዝር ሁነታ ሕሊናዎን ይመርምሩ</string>
+    <string name="home_assessment_desc">በተመራ መጠይቅ ወይም በዝርዝር ሁኔታ ሕሊናዎን ይመርምሩ</string>
     <string name="home_view_list_cta">የተመረጡ ኃጢአቶችን ይመልከቱ</string>
     <string name="home_disclaimer_button">ማሳሰቢያ እና ምስጢራዊነት</string>
     <string name="disclaimer_title">ማሳሰቢያ</string>
@@ -150,7 +150,7 @@
     <string name="assessment_options_section">የመመርመሪያ አማራጮች</string>
     <string name="assessment_option_guided">የተመራ መጠይቅ</string>
     <string name="assessment_option_guided_desc">በአንድ ጊዜ አንድ ጥያቄ ከቅዱስ መጽሐፍ ማስረጃ ጋር</string>
-    <string name="assessment_option_checklist">ዝርዝር ሁነታ</string>
+    <string name="assessment_option_checklist">ዝርዝር ሁኔታ</string>
     <string name="assessment_option_checklist_desc">ሁሉም ኃጢአቶች በአንድ ገጽ የሚታዩበት</string>
     <string name="assessment_guide_section">የንስሐ መመሪያ መሠረት</string>
     <string name="guide_over_18">ከ18 ዓመት በላይ ለሆኑ</string>
@@ -216,7 +216,7 @@
     <string name="password_not_set_status">እስካሁን የይለፍ ቃል አልተዘጋጀም።</string>
     <string name="current_password_label">የአሁኑ የይለፍ ቃል</string>
     <string name="new_password_label">አዲስ የይለፍ ቃል (ከ4–8 ቁምፊ)</string>
-    <string name="flag_secure_always_on">የስክሪን ፎቶዎችንና በቅርብ ጊዜ መተግበሪያዎች ዝርዝር ውስጥ መታየትን ይከለክላል።</string>
+    <string name="flag_secure_always_on">Blocks screenshots and hides app preview in recent apps.</string>
     <string name="biometric_requires_password">መጀመሪያ የይለፍ ቃል ያዘጋጁ።</string>
     <string name="biometric_unavailable">በዚህ መሣሪያ ላይ የጣት አሻራ ወይም የፊት መለያ አልተገኘም።</string>
     <string name="password_changed_toast">የይለፍ ቃሉ በተሳካ ሁኔታ ተቀይሯል።</string>

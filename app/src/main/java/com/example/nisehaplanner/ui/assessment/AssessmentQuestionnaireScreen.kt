@@ -199,9 +199,9 @@ fun AssessmentQuestionnaireScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Central Question Card
+            // Central Question Card (animates only when moving between questions, not on decision clicks)
             AnimatedContent(
-                targetState = currentSin,
+                targetState = currentSin.id,
                 transitionSpec = {
                     val direction = if (movingForward) 1 else -1
                     (slideInHorizontally(tween(240)) { width -> (width * 0.25f * direction).toInt() } +
@@ -210,7 +210,8 @@ fun AssessmentQuestionnaireScreen(
                             fadeOut(tween(150)))
                 },
                 label = "question_card_transition"
-            ) { sin ->
+            ) { targetSinId ->
+                val sin = questions.firstOrNull { it.id == targetSinId } ?: currentSin
                 GlassCard(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),

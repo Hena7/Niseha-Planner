@@ -4,6 +4,7 @@ import com.example.nisehaplanner.data.preferences.CustomReminder
 import com.example.nisehaplanner.data.preferences.UserPreferencesRepository
 import com.example.nisehaplanner.worker.ReminderWorker
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
@@ -99,5 +100,34 @@ class ReminderScheduleDelayTest {
 
         assertEquals(original, decoded)
         assertTrue(UserPreferencesRepository.decodeRemindersJson("invalid-json").isEmpty())
+    }
+
+    @Test
+    fun builtInReminder_isNonRemovable_andRestoredIfMissing() {
+        val defaultReminder = CustomReminder(
+            id = CustomReminder.DEFAULT_REMINDER_ID,
+            name = "የንስሐ ዝግጅት ማስታወሻ",
+            enabled = false
+        )
+        val userReminder = CustomReminder(
+            id = 2,
+            name = "የጾም ማስታወሻ",
+            enabled = true
+        )
+
+        assertFalse(defaultReminder.isRemovable)
+        assertTrue(userReminder.isRemovable)
+        assertEquals(2, UserPreferencesRepository.nextCustomReminderId(emptyList()))
+        assertEquals(3, UserPreferencesRepository.nextCustomReminderId(listOf(defaultReminder, userReminder)))
+
+        val restored = UserPreferencesRepository.ensureDefaultReminder(listOf(userReminder)) {
+            defaultReminder
+        }
+        assertEquals(listOf(defaultReminder, userReminder), restored)
+
+        val preserved = UserPreferencesRepository.ensureDefaultReminder(listOf(defaultReminder, userReminder)) {
+            defaultReminder.copy(name = "fallback")
+        }
+        assertEquals(listOf(defaultReminder, userReminder), preserved)
     }
 }

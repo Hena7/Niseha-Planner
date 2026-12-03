@@ -25,7 +25,14 @@ data class CustomReminder(
     val dayOfWeek: Int = Calendar.SATURDAY, // 0 = Daily, Calendar.SUNDAY(1)..Calendar.SATURDAY(7)
     val hour: Int = 9,
     val minute: Int = 0
-)
+) {
+    val isRemovable: Boolean
+        get() = id != DEFAULT_REMINDER_ID
+
+    companion object {
+        const val DEFAULT_REMINDER_ID = 1
+    }
+}
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
 
@@ -82,16 +89,30 @@ class UserPreferencesRepository(private val context: Context) {
         return parseOrMigrateReminders(preferences)
     }
 
+    private fun buildDefaultReminder(
+        enabled: Boolean = false,
+        dayOfWeek: Int = Calendar.SATURDAY,
+        hour: Int = 9,
+        minute: Int = 0
+    ): CustomReminder = CustomReminder(
+        id = CustomReminder.DEFAULT_REMINDER_ID,
+        name = context.getString(R.string.default_reminder_name),
+        message = context.getString(R.string.default_reminder_message),
+        enabled = enabled,
+        dayOfWeek = dayOfWeek,
+        hour = hour,
+        minute = minute
+    )
+
     private fun parseOrMigrateReminders(preferences: Preferences): List<CustomReminder> {
         val json = preferences[PreferencesKeys.CUSTOM_REMINDERS_JSON]
         if (!json.isNullOrBlank()) {
-            return decodeRemindersJson(json)
+            return ensureDefaultReminder(decodeRemindersJson(json)) {
+                buildDefaultReminder()
+            }
         }
         return listOf(
-            CustomReminder(
-                id = 1,
-                name = context.getString(R.string.default_reminder_name),
-                message = context.getString(R.string.default_reminder_message),
+            buildDefaultReminder(
                 enabled = preferences[PreferencesKeys.REMINDER_ENABLED] ?: false,
                 dayOfWeek = preferences[PreferencesKeys.CONFESSION_REMINDER_DAY] ?: Calendar.SATURDAY,
                 hour = preferences[PreferencesKeys.CONFESSION_REMINDER_HOUR] ?: 9,
@@ -158,6 +179,22 @@ class UserPreferencesRepository(private val context: Context) {
             return runCatching<List<CustomReminder>> {
                 gson.fromJson(json, listType) ?: emptyList()
             }.getOrDefault(emptyList())
+        }
+
+        fun ensureDefaultReminder(
+            reminders: List<CustomReminder>,
+            defaultFactory: () -> CustomReminder
+        ): List<CustomReminder> {
+            return if (reminders.any { !it.isRemovable }) {
+                reminders
+            } else {
+                listOf(defaultFactory()) + reminders
+            }
+        }
+
+        fun nextCustomReminderId(reminders: List<CustomReminder>): Int {
+            val highestExisting = reminders.maxOfOrNull { it.id } ?: CustomReminder.DEFAULT_REMINDER_ID
+            return maxOf(highestExisting, CustomReminder.DEFAULT_REMINDER_ID) + 1
         }
     }
 }

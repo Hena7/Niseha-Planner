@@ -367,13 +367,18 @@ fun AppNavigation(
 
                     TopAppBar(
                         navigationIcon = {
+                            val showBackButton = showSecuritySetupOverlay ||
+                                isReadingModeActive ||
+                                (currentRoute != null && currentRoute != Screen.Home.route)
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = ::handleTopBackClick) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                        contentDescription = stringResource(R.string.navigate_back),
-                                        tint = contentColor
-                                    )
+                                if (showBackButton) {
+                                    IconButton(onClick = ::handleTopBackClick) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                            contentDescription = stringResource(R.string.navigate_back),
+                                            tint = contentColor
+                                        )
+                                    }
                                 }
                                 if (!showSecuritySetupOverlay && isPrayerReaderActive) {
                                     IconButton(

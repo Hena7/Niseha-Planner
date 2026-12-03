@@ -513,14 +513,16 @@ private fun CustomReminderRow(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable { onEdit() }
                 )
-                Text(
-                    text = stringResource(R.string.reminder_delete),
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        textDecoration = TextDecoration.Underline
-                    ),
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.clickable { onDelete() }
-                )
+                if (reminder.isRemovable) {
+                    Text(
+                        text = stringResource(R.string.reminder_delete),
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            textDecoration = TextDecoration.Underline
+                        ),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.clickable { onDelete() }
+                    )
+                }
             }
         }
 

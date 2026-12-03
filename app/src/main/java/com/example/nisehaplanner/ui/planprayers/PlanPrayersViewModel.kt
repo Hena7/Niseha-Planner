@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.nisehaplanner.data.local.entity.ConfessionHistory
 import com.example.nisehaplanner.data.local.entity.PenanceNote
 import com.example.nisehaplanner.data.preferences.CustomReminder
+import com.example.nisehaplanner.data.preferences.UserPreferencesRepository
 import com.example.nisehaplanner.data.repository.PlannerRepository
 import com.example.nisehaplanner.worker.ReminderWorker
 import kotlinx.coroutines.flow.SharingStarted
@@ -73,8 +74,7 @@ class PlanPrayersViewModel(
         viewModelScope.launch {
             val current = repository.userPreferencesRepository.getCustomRemindersSnapshot()
             val savedReminder = if (reminder.id <= 0) {
-                val nextId = (current.maxOfOrNull { it.id } ?: 0) + 1
-                reminder.copy(id = nextId)
+                reminder.copy(id = UserPreferencesRepository.nextCustomReminderId(current))
             } else {
                 reminder
             }
@@ -94,6 +94,7 @@ class PlanPrayersViewModel(
     }
 
     fun deleteCustomReminder(reminderId: Int, context: Context) {
+        if (reminderId == CustomReminder.DEFAULT_REMINDER_ID) return
         viewModelScope.launch {
             val current = repository.userPreferencesRepository.getCustomRemindersSnapshot()
             val updated = current.filterNot { it.id == reminderId }
