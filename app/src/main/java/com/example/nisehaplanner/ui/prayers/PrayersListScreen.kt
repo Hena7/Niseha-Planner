@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.prayers.ConfessionalPrayer
 import com.example.nisehaplanner.data.prayers.ConfessionalPrayersCatalog
+import com.example.nisehaplanner.ui.components.GlassCard
+import com.example.nisehaplanner.ui.theme.EthiopicSerifFamily
 
 @Composable
 fun PrayersListScreen(
@@ -47,7 +49,9 @@ fun PrayersListScreen(
             ) {
                 Text(
                     text = stringResource(R.string.prayers_section_title),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = EthiopicSerifFamily
+                    ),
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.Center
@@ -64,14 +68,10 @@ fun PrayersListScreen(
         }
 
         item {
-            Card(
+            GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                shape = RoundedCornerShape(24.dp),
+                isHighlighted = true
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     prayers.forEachIndexed { index, prayer ->

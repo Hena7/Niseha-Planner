@@ -2,6 +2,7 @@ package com.example.nisehaplanner.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -34,6 +35,10 @@ private val LightColorScheme = lightColorScheme(
     onSurface = LightTextPrimary,
     surfaceVariant = LightSurfaceVariant,
     onSurfaceVariant = LightTextSecondary,
+    surfaceContainer = LightSurface,
+    surfaceContainerLow = LightBackground,
+    surfaceContainerHigh = LightSurfaceVariant,
+    surfaceContainerHighest = LightSurfaceVariant,
     outline = LightOutline,
     outlineVariant = LightOutlineVariant
 )
@@ -55,6 +60,10 @@ private val DarkColorScheme = darkColorScheme(
     onSurface = DarkTextPrimary,
     surfaceVariant = DarkSurfaceVariant,
     onSurfaceVariant = DarkTextSecondary,
+    surfaceContainer = DarkSurface,
+    surfaceContainerLow = DarkBackground,
+    surfaceContainerHigh = DarkSurfaceVariant,
+    surfaceContainerHighest = DarkSurfaceVariant,
     outline = DarkOutline,
     outlineVariant = DarkOutlineVariant
 )
@@ -63,7 +72,7 @@ fun getScaledTypography(scaleFactor: Float): Typography {
     fun scaleStyle(style: TextStyle): TextStyle {
         return style.copy(
             fontSize = style.fontSize * scaleFactor,
-            lineHeight = 1.5.em
+            lineHeight = style.lineHeight
         )
     }
 
@@ -77,7 +86,8 @@ fun getScaledTypography(scaleFactor: Float): Typography {
         bodyMedium = scaleStyle(NisehaTypography.bodyMedium),
         bodySmall = scaleStyle(NisehaTypography.bodySmall),
         labelLarge = scaleStyle(NisehaTypography.labelLarge),
-        labelMedium = scaleStyle(NisehaTypography.labelMedium)
+        labelMedium = scaleStyle(NisehaTypography.labelMedium),
+        labelSmall = scaleStyle(NisehaTypography.labelSmall)
     )
 }
 
@@ -99,7 +109,10 @@ fun NisehaPlannerTheme(
 
     val typography = getScaledTypography(fontScale)
 
-    CompositionLocalProvider(LocalIsDarkTheme provides darkTheme) {
+    CompositionLocalProvider(
+        LocalIsDarkTheme provides darkTheme,
+        LocalContentColor provides colorScheme.onBackground
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = typography,

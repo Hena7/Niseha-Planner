@@ -8,8 +8,10 @@ import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -63,7 +65,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -74,6 +80,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.prayers.ConfessionalPrayersCatalog
 import com.example.nisehaplanner.data.preferences.CustomReminder
+import com.example.nisehaplanner.ui.components.GlassCard
+import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -87,6 +95,7 @@ fun PlanPrayersScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
     val latestConfession by viewModel.latestConfession.collectAsStateWithLifecycle()
     val daysSince by viewModel.daysSinceLastConfession.collectAsStateWithLifecycle()
     val penanceNotes by viewModel.penanceNotes.collectAsStateWithLifecycle()
@@ -146,21 +155,17 @@ fun PlanPrayersScreen(
         contentPadding = PaddingValues(top = 12.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Days Since Last Confession Hero Card
+        // Days Since Last Confession Hero Card (Glass)
         item {
-            Card(
+            GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                ),
-                border = BorderStroke(
-                    1.dp,
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-                )
+                shape = RoundedCornerShape(24.dp),
+                isHighlighted = true
             ) {
                 Row(
-                    modifier = Modifier.padding(18.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
@@ -252,14 +257,9 @@ fun PlanPrayersScreen(
                 }
             }
             Spacer(modifier = Modifier.height(4.dp))
-            Card(
+            GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                shape = RoundedCornerShape(24.dp)
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     if (customReminders.isEmpty()) {
@@ -313,8 +313,12 @@ fun PlanPrayersScreen(
                     placeholder = { Text(stringResource(R.string.penance_placeholder)) },
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.56f),
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         focusedBorderColor = MaterialTheme.colorScheme.secondary,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                     ),
@@ -358,13 +362,11 @@ fun PlanPrayersScreen(
             }
         } else {
             items(penanceNotes, key = { it.id }) { penance ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                GlassCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animateItem(),
+                    shape = RoundedCornerShape(18.dp)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -372,7 +374,10 @@ fun PlanPrayersScreen(
                     ) {
                         Checkbox(
                             checked = penance.isCompleted,
-                            onCheckedChange = { viewModel.togglePenanceCompletion(penance) }
+                            onCheckedChange = {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                viewModel.togglePenanceCompletion(penance)
+                            }
                         )
                         Text(
                             text = penance.titleAm,
@@ -408,14 +413,9 @@ fun PlanPrayersScreen(
 
         // Prayers List Card (All 9 Amharic Confessional Prayers & Psalms)
         item {
-            Card(
+            GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                shape = RoundedCornerShape(24.dp)
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     val prayers = ConfessionalPrayersCatalog.prayers

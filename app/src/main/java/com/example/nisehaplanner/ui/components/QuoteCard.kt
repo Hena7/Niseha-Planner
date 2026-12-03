@@ -26,7 +26,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.nisehaplanner.ui.theme.EthiopicSerifFamily
 import com.example.nisehaplanner.ui.theme.GoldBorder
+import com.example.nisehaplanner.ui.theme.EthiopicSerifFamily
 import com.example.nisehaplanner.ui.theme.GoldBorderDark
 import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
 import com.example.nisehaplanner.ui.theme.QuoteCardDarkBg
@@ -41,9 +43,9 @@ fun QuoteCard(
     if (verseTextAm.isBlank()) return
 
     val isDark = LocalIsDarkTheme.current
-    val bgColor = if (isDark) QuoteCardDarkBg else QuoteCardLightBg
+    val bgColor = if (isDark) QuoteCardDarkBg.copy(alpha = 0.62f) else QuoteCardLightBg.copy(alpha = 0.78f)
     val accentColor = if (isDark) GoldBorderDark else GoldBorder
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(18.dp)
 
     Row(
         modifier = modifier
@@ -51,7 +53,7 @@ fun QuoteCard(
             .height(IntrinsicSize.Min)
             .clip(shape)
             .background(bgColor)
-            .border(1.dp, accentColor.copy(alpha = 0.35f), shape)
+            .border(1.dp, accentColor.copy(alpha = 0.42f), shape)
     ) {
         Box(
             modifier = Modifier
@@ -82,7 +84,9 @@ fun QuoteCard(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "« $verseTextAm »",
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontFamily = EthiopicSerifFamily
+                ),
                 fontStyle = FontStyle.Italic,
                 color = MaterialTheme.colorScheme.onSurface
             )

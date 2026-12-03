@@ -2,9 +2,18 @@ package com.example.nisehaplanner.ui.navigation
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,7 +21,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,12 +56,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -60,14 +68,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -83,6 +95,8 @@ import com.example.nisehaplanner.ui.assessment.AssessmentOptionsScreen
 import com.example.nisehaplanner.ui.assessment.AssessmentOverviewScreen
 import com.example.nisehaplanner.ui.assessment.AssessmentQuestionnaireScreen
 import com.example.nisehaplanner.ui.assessment.SelfAssessmentViewModel
+import com.example.nisehaplanner.ui.components.GlassAmbientBackground
+import com.example.nisehaplanner.ui.components.GlassBox
 import com.example.nisehaplanner.ui.examine.ExamineScreen
 import com.example.nisehaplanner.ui.examine.ExamineViewModel
 import com.example.nisehaplanner.ui.home.HomeScreen
@@ -95,6 +109,7 @@ import com.example.nisehaplanner.ui.prayers.PrayerReaderScreen
 import com.example.nisehaplanner.ui.prayers.PrayersListScreen
 import com.example.nisehaplanner.ui.settings.SettingsScreen
 import com.example.nisehaplanner.ui.settings.SettingsViewModel
+import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
 import kotlinx.coroutines.launch
 
 sealed class Screen(
@@ -245,7 +260,9 @@ fun AppNavigation(
 
     val isReadingModeActive = (currentRoute == Screen.MyList.route && isConfessionMode)
     val isPrayerReaderActive = (currentRoute == Screen.PrayerReader.route)
-    val activePrayerId = navBackStackEntry?.arguments?.getString("prayerId")
+    var activePrayerId by rememberSaveable {
+        mutableStateOf(ConfessionalPrayersCatalog.prayers.first().id)
+    }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
 
@@ -259,14 +276,10 @@ fun AppNavigation(
         coroutineScope.launch { drawerState.close() }
     }
 
-    fun openPrayerReader(prayerId: String, replaceCurrentReader: Boolean = false) {
+    fun openPrayerReader(prayerId: String) {
+        activePrayerId = prayerId
         val targetRoute = Screen.PrayerReader.createRoute(prayerId)
         navController.navigate(targetRoute) {
-            if (replaceCurrentReader) {
-                popUpTo(Screen.PrayerReader.route) {
-                    inclusive = true
-                }
-            }
             launchSingleTop = true
         }
     }
@@ -288,9 +301,12 @@ fun AppNavigation(
 
     ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = !showSecuritySetupOverlay && isPrayerReaderActive,
+        gesturesEnabled = false,
         drawerContent = {
-            ModalDrawerSheet {
+            ModalDrawerSheet(
+                drawerContainerColor = MaterialTheme.colorScheme.surface,
+                drawerContentColor = MaterialTheme.colorScheme.onSurface
+            ) {
                 Text(
                     text = stringResource(R.string.prayers_section_title),
                     style = MaterialTheme.typography.titleMedium,
@@ -323,9 +339,7 @@ fun AppNavigation(
                             selected = prayer.id == activePrayerId,
                             onClick = {
                                 coroutineScope.launch { drawerState.close() }
-                                if (prayer.id != activePrayerId) {
-                                    openPrayerReader(prayer.id, replaceCurrentReader = true)
-                                }
+                                activePrayerId = prayer.id
                             },
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
                         )
@@ -334,14 +348,16 @@ fun AppNavigation(
             }
         }
     ) {
+        val isDark = LocalIsDarkTheme.current
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
             topBar = {
                 Column {
-                    val containerColor = if (isReadingModeActive) {
-                        MaterialTheme.colorScheme.secondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surface
+                    val containerColor = when {
+                        isReadingModeActive -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.78f)
+                        isDark -> Color(0xFF102133).copy(alpha = 0.56f)
+                        else -> Color.White.copy(alpha = 0.65f)
                     }
                     val contentColor = if (isReadingModeActive) {
                         MaterialTheme.colorScheme.onSecondaryContainer
@@ -406,26 +422,33 @@ fun AppNavigation(
                                 else -> null
                             }
 
-                        Column(modifier = Modifier.padding(start = 6.dp)) {
-                            Text(
-                                text = titleText,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            if (subtitleText != null) {
+                        AnimatedContent(
+                            targetState = titleText to subtitleText,
+                            transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
+                            label = "top_bar_title"
+                        ) { (animatedTitle, animatedSubtitle) ->
+                            Column(modifier = Modifier.padding(start = 6.dp)) {
                                 Text(
-                                    text = subtitleText,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (isReadingModeActive) {
-                                        contentColor.copy(alpha = 0.8f)
-                                    } else {
-                                        MaterialTheme.colorScheme.secondary
-                                    },
+                                    text = animatedTitle,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = contentColor,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
+                                if (animatedSubtitle != null) {
+                                    Text(
+                                        text = animatedSubtitle,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (isReadingModeActive) {
+                                            contentColor.copy(alpha = 0.8f)
+                                        } else {
+                                            MaterialTheme.colorScheme.secondary
+                                        },
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                             }
                         }
                     },
@@ -477,27 +500,68 @@ fun AppNavigation(
                     )
                 )
                 HorizontalDivider(
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f)
+                    thickness = 0.6.dp,
+                    color = if (isDark) {
+                        Color.White.copy(alpha = 0.14f)
+                    } else {
+                        Color.White.copy(alpha = 0.75f)
+                    }
                 )
             }
         },
         bottomBar = {
             if (!showSecuritySetupOverlay && !isReadingModeActive && currentRoute in bottomNavScreens.map { it.route }) {
-                Column {
-                    HorizontalDivider(
-                        thickness = 0.5.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f)
-                    )
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 0.dp
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                ) {
+                    GlassBox(
+                        shape = RoundedCornerShape(34.dp),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        bottomNavScreens.forEach { screen ->
-                            val isSelected = currentRoute == screen.route
-                            val icon = if (isSelected) screen.selectedIcon else screen.unselectedIcon
-                            NavigationBarItem(
-                                icon = {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 6.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            bottomNavScreens.forEach { screen ->
+                                val isSelected = currentRoute == screen.route
+                                val icon = if (isSelected) screen.selectedIcon else screen.unselectedIcon
+                                val pillBg = when {
+                                    isSelected && isDark -> Color.White.copy(alpha = 0.18f)
+                                    isSelected && !isDark -> MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                                    else -> Color.Transparent
+                                }
+                                val itemTint = if (isSelected) {
+                                    if (isDark) Color.White else MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
+                                val interactionSource = remember { MutableInteractionSource() }
+
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(28.dp))
+                                        .background(pillBg)
+                                        .clickable(
+                                            interactionSource = interactionSource,
+                                            indication = null
+                                        ) {
+                                            if (screen == Screen.MyList) {
+                                                runProtectedAction { navigateToTab(screen.route) }
+                                            } else {
+                                                navigateToTab(screen.route)
+                                            }
+                                        }
+                                        .padding(vertical = 8.dp, horizontal = 4.dp)
+                                ) {
                                     if (screen == Screen.MyList && selectedCount > 0) {
                                         BadgedBox(
                                             badge = {
@@ -512,7 +576,9 @@ fun AppNavigation(
                                             icon?.let {
                                                 Icon(
                                                     imageVector = it,
-                                                    contentDescription = stringResource(screen.titleRes)
+                                                    contentDescription = stringResource(screen.titleRes),
+                                                    tint = itemTint,
+                                                    modifier = Modifier.size(22.dp)
                                                 )
                                             }
                                         }
@@ -520,35 +586,24 @@ fun AppNavigation(
                                         icon?.let {
                                             Icon(
                                                 imageVector = it,
-                                                contentDescription = stringResource(screen.titleRes)
+                                                contentDescription = stringResource(screen.titleRes),
+                                                tint = itemTint,
+                                                modifier = Modifier.size(22.dp)
                                             )
                                         }
                                     }
-                                },
-                                label = {
+                                    Spacer(modifier = Modifier.height(2.dp))
                                     Text(
                                         text = stringResource(screen.titleRes),
+                                        fontSize = 11.sp,
+                                        lineHeight = 13.sp,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        color = itemTint,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                },
-                                selected = isSelected,
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                ),
-                                onClick = {
-                                    if (screen == Screen.MyList) {
-                                        runProtectedAction { navigateToTab(screen.route) }
-                                    } else {
-                                        navigateToTab(screen.route)
-                                    }
                                 }
-                            )
+                            }
                         }
                     }
                 }
@@ -562,11 +617,42 @@ fun AppNavigation(
                 .consumeWindowInsets(innerPadding)
                 .imePadding()
         ) {
+            val bottomRoutes = remember { bottomNavScreens.map { it.route }.toSet() }
             NavHost(
                 navController = navController,
                 startDestination = Screen.Home.route,
-                enterTransition = { fadeIn(animationSpec = tween(200)) },
-                exitTransition = { fadeOut(animationSpec = tween(160)) },
+                enterTransition = {
+                    if (initialState.destination.route in bottomRoutes && targetState.destination.route in bottomRoutes) {
+                        fadeIn(animationSpec = tween(190))
+                    } else {
+                        slideInHorizontally(
+                            initialOffsetX = { fullWidth -> (fullWidth * 0.16f).toInt() },
+                            animationSpec = tween(240)
+                        ) + fadeIn(animationSpec = tween(220))
+                    }
+                },
+                exitTransition = {
+                    if (initialState.destination.route in bottomRoutes && targetState.destination.route in bottomRoutes) {
+                        fadeOut(animationSpec = tween(140))
+                    } else {
+                        slideOutHorizontally(
+                            targetOffsetX = { fullWidth -> -(fullWidth * 0.10f).toInt() },
+                            animationSpec = tween(200)
+                        ) + fadeOut(animationSpec = tween(160))
+                    }
+                },
+                popEnterTransition = {
+                    slideInHorizontally(
+                        initialOffsetX = { fullWidth -> -(fullWidth * 0.14f).toInt() },
+                        animationSpec = tween(240)
+                    ) + fadeIn(animationSpec = tween(200))
+                },
+                popExitTransition = {
+                    slideOutHorizontally(
+                        targetOffsetX = { fullWidth -> (fullWidth * 0.18f).toInt() },
+                        animationSpec = tween(220)
+                    ) + fadeOut(animationSpec = tween(170))
+                },
                 modifier = Modifier.fillMaxSize()
             ) {
                 composable(Screen.Home.route) {
@@ -616,12 +702,11 @@ fun AppNavigation(
                 composable(
                     route = Screen.PrayerReader.route,
                     arguments = listOf(navArgument("prayerId") { type = NavType.StringType })
-                ) { backStackEntry ->
-                    val prayerId = backStackEntry.arguments?.getString("prayerId").orEmpty()
+                ) {
                     PrayerReaderScreen(
-                        prayerId = prayerId,
+                        prayerId = activePrayerId,
                         onSelectPrayer = { targetId ->
-                            openPrayerReader(targetId, replaceCurrentReader = true)
+                            activePrayerId = targetId
                         }
                     )
                 }
@@ -669,11 +754,12 @@ fun AppNavigation(
                 }
             }
 
-            if (showSecuritySetupOverlay) {
-                Surface(
-                    color = MaterialTheme.colorScheme.background,
-                    modifier = Modifier.fillMaxSize()
-                ) {
+            AnimatedVisibility(
+                visible = showSecuritySetupOverlay,
+                enter = fadeIn(tween(220)),
+                exit = fadeOut(tween(180))
+            ) {
+                GlassAmbientBackground(modifier = Modifier.fillMaxSize()) {
                     SecuritySetupScreen(
                         showJitNotice = isJitTriggered,
                         onPasswordCreated = { pwd -> settingsViewModel.setupPassword(pwd) },

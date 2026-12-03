@@ -8,12 +8,19 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.ui.assessment.SelfAssessmentViewModel
 import com.example.nisehaplanner.ui.assessment.SelfAssessmentViewModelFactory
+import com.example.nisehaplanner.ui.components.GlassAmbientBackground
 import com.example.nisehaplanner.ui.examine.ExamineViewModel
 import com.example.nisehaplanner.ui.examine.ExamineViewModelFactory
 import com.example.nisehaplanner.ui.lock.BiometricLockScreen
@@ -96,31 +103,47 @@ class MainActivity : AppCompatActivity() {
                 dynamicColor = isDynamicColorEnabled,
                 fontScale = fontScale
             ) {
-                if (hasPasswordSet && !isSessionUnlocked) {
-                    BiometricLockScreen(
-                        isBiometricEnabled = isBiometricEnabled,
-                        cooldownEndEpochMillis = cooldownEndEpochMillis,
-                        onUnlockWithPassword = { password ->
-                            settingsViewModel.verifyAndUnlock(password)
+                GlassAmbientBackground {
+                    val isLocked = hasPasswordSet && !isSessionUnlocked
+                    AnimatedContent(
+                        targetState = isLocked,
+                        transitionSpec = {
+                            if (!targetState) {
+                                (fadeIn(tween(260)) + scaleIn(initialScale = 0.98f, animationSpec = tween(260))) togetherWith
+                                    fadeOut(tween(180))
+                            } else {
+                                fadeIn(tween(200)) togetherWith fadeOut(tween(150))
+                            }
                         },
-                        onUnlockWithBiometric = {
-                            settingsViewModel.unlockWithBiometric()
-                        },
-                        onCooldownExpired = {
-                            settingsViewModel.clearExpiredCooldown()
-                        },
-                        onConfirmForgotPasswordWipe = {
-                            settingsViewModel.wipeAllDataAndResetSecurity()
+                        label = "lock_app_transition"
+                    ) { locked ->
+                        if (locked) {
+                            BiometricLockScreen(
+                                isBiometricEnabled = isBiometricEnabled,
+                                cooldownEndEpochMillis = cooldownEndEpochMillis,
+                                onUnlockWithPassword = { password ->
+                                    settingsViewModel.verifyAndUnlock(password)
+                                },
+                                onUnlockWithBiometric = {
+                                    settingsViewModel.unlockWithBiometric()
+                                },
+                                onCooldownExpired = {
+                                    settingsViewModel.clearExpiredCooldown()
+                                },
+                                onConfirmForgotPasswordWipe = {
+                                    settingsViewModel.wipeAllDataAndResetSecurity()
+                                }
+                            )
+                        } else {
+                            AppNavigation(
+                                examineViewModel = examineViewModel,
+                                myListViewModel = myListViewModel,
+                                planPrayersViewModel = planPrayersViewModel,
+                                settingsViewModel = settingsViewModel,
+                                selfAssessmentViewModel = selfAssessmentViewModel
+                            )
                         }
-                    )
-                } else {
-                    AppNavigation(
-                        examineViewModel = examineViewModel,
-                        myListViewModel = myListViewModel,
-                        planPrayersViewModel = planPrayersViewModel,
-                        settingsViewModel = settingsViewModel,
-                        selfAssessmentViewModel = selfAssessmentViewModel
-                    )
+                    }
                 }
             }
         }

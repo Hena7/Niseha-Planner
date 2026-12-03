@@ -1,6 +1,11 @@
 package com.example.nisehaplanner.ui.mylist
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +48,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -54,6 +61,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.local.entity.SinItem
 import com.example.nisehaplanner.ui.components.AddCustomSinDialog
+import com.example.nisehaplanner.ui.components.GlassCard
 import com.example.nisehaplanner.ui.components.SinCard
 
 @Composable
@@ -65,6 +73,7 @@ fun MyListScreen(
 ) {
     val selectedSins by viewModel.selectedSins.collectAsStateWithLifecycle()
     val isConfessionMode by viewModel.isConfessionMode.collectAsStateWithLifecycle()
+    val haptics = LocalHapticFeedback.current
 
     var showAddCustomDialog by remember { mutableStateOf(false) }
     var showWipeConfirmDialog by remember { mutableStateOf(false) }
@@ -104,6 +113,7 @@ fun MyListScreen(
                 Button(
                     shape = RoundedCornerShape(50),
                     onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         viewModel.completeAndClearConfession()
                         showWipeConfirmDialog = false
                     },
@@ -143,6 +153,7 @@ fun MyListScreen(
                 Button(
                     shape = RoundedCornerShape(50),
                     onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         viewModel.toggleSinSelection(targetSin)
                         pendingDeselectSin = null
                     },
@@ -162,12 +173,18 @@ fun MyListScreen(
         )
     }
 
-    if (isConfessionMode) {
+    AnimatedContent(
+        targetState = isConfessionMode,
+        transitionSpec = {
+            fadeIn(tween(220)) togetherWith fadeOut(tween(160))
+        },
+        label = "mylist_confession_mode_transition"
+    ) { readingMode ->
+        if (readingMode) {
         // Confession Reading Mode View (Clean, Large Text, Distraction Free)
         Box(
             modifier = modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
                 .padding(horizontal = 16.dp)
         ) {
             if (selectedSins.isEmpty()) {
@@ -189,17 +206,12 @@ fun MyListScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     itemsIndexed(selectedSins, key = { _, item -> item.id }) { index, sin ->
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surface
-                            ),
-                            border = BorderStroke(
-                                1.dp,
-                                MaterialTheme.colorScheme.outlineVariant
-                            ),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                        GlassCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .animateItem(),
+                            shape = RoundedCornerShape(22.dp),
+                            isHighlighted = true
                         ) {
                             Column(modifier = Modifier.padding(18.dp)) {
                                 Text(
@@ -373,11 +385,13 @@ fun MyListScreen(
                             sin = sin,
                             onToggleSelect = { pendingDeselectSin = sin },
                             onUpdateNote = { note -> viewModel.updatePersonalNote(sin.id, note) },
-                            onProtectAction = onProtectAction
+                            onProtectAction = onProtectAction,
+                            modifier = Modifier.animateItem()
                         )
                     }
                 }
             }
+        }
         }
     }
 }

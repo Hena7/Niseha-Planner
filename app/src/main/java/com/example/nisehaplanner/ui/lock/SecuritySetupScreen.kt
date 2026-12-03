@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.security.CryptoEngine
+import com.example.nisehaplanner.ui.components.GlassCard
 import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -143,13 +144,12 @@ fun SecuritySetupScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Card(
+            GlassCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .bringIntoViewRequester(formBringIntoView),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                shape = RoundedCornerShape(24.dp),
+                isHighlighted = true
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     OutlinedTextField(

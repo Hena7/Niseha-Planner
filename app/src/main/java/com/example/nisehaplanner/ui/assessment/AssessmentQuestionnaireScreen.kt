@@ -3,12 +3,16 @@ package com.example.nisehaplanner.ui.assessment
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -56,6 +60,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -65,6 +72,7 @@ import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.bible.BibleVersesCatalog
+import com.example.nisehaplanner.ui.components.GlassCard
 import com.example.nisehaplanner.ui.components.PersonalNoteDialog
 import com.example.nisehaplanner.ui.components.QuoteCard
 import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
@@ -100,9 +108,11 @@ fun AssessmentQuestionnaireScreen(
     val totalCount = questions.size
     val isLastQuestion = safeIndex == questions.lastIndex
     val isDark = LocalIsDarkTheme.current
+    val haptics = LocalHapticFeedback.current
 
     var showNoteDialog by remember(currentSin.id) { mutableStateOf(false) }
     var selectedRefLabel by remember(currentSin.id) { mutableStateOf<String?>(null) }
+    var movingForward by remember { mutableStateOf(true) }
 
     if (showNoteDialog) {
         PersonalNoteDialog(
@@ -129,31 +139,7 @@ fun AssessmentQuestionnaireScreen(
     val isRighteousSelected = !currentSin.isSelected && (currentSin.id in reviewedIds)
 
     val righteousAccent = if (isDark) Color(0xFF4CD4B8) else Color(0xFF0E7C6B)
-    val righteousBg = if (isRighteousSelected) {
-        righteousAccent.copy(alpha = if (isDark) 0.24f else 0.14f)
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
-    val righteousBorder = if (isRighteousSelected) {
-        righteousAccent
-    } else {
-        MaterialTheme.colorScheme.outlineVariant
-    }
-
     val repentingAccent = if (isDark) Color(0xFFE68A73) else Color(0xFFB3432F)
-    val repentingBg = if (isRepentingSelected) {
-        repentingAccent.copy(alpha = if (isDark) 0.25f else 0.13f)
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
-    val repentingBorder = if (isRepentingSelected) {
-        repentingAccent
-    } else {
-        MaterialTheme.colorScheme.outlineVariant
-    }
-
-    val animatedRighteousBg by animateColorAsState(righteousBg, tween(180), label = "r_bg")
-    val animatedRepentingBg by animateColorAsState(repentingBg, tween(180), label = "p_bg")
 
     Column(
         modifier = modifier
@@ -216,14 +202,19 @@ fun AssessmentQuestionnaireScreen(
             // Central Question Card
             AnimatedContent(
                 targetState = currentSin,
-                transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
+                transitionSpec = {
+                    val direction = if (movingForward) 1 else -1
+                    (slideInHorizontally(tween(240)) { width -> (width * 0.25f * direction).toInt() } +
+                        fadeIn(tween(220))) togetherWith
+                        (slideOutHorizontally(tween(180)) { width -> -(width * 0.18f * direction).toInt() } +
+                            fadeOut(tween(150)))
+                },
                 label = "question_card_transition"
             ) { sin ->
-                Card(
+                GlassCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    shape = RoundedCornerShape(24.dp),
+                    isHighlighted = true
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
@@ -300,9 +291,10 @@ fun AssessmentQuestionnaireScreen(
                     label = stringResource(R.string.decision_righteous_label),
                     isSelected = isRighteousSelected,
                     accentColor = righteousAccent,
-                    containerColor = animatedRighteousBg,
-                    borderColor = righteousBorder,
-                    onClick = { viewModel.markRighteous(currentSin) },
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        viewModel.markRighteous(currentSin)
+                    },
                     modifier = Modifier.weight(1f)
                 )
 
@@ -311,9 +303,10 @@ fun AssessmentQuestionnaireScreen(
                     label = stringResource(R.string.decision_repenting_label),
                     isSelected = isRepentingSelected,
                     accentColor = repentingAccent,
-                    containerColor = animatedRepentingBg,
-                    borderColor = repentingBorder,
-                    onClick = { onProtectAction { viewModel.markRepenting(currentSin) } },
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onProtectAction { viewModel.markRepenting(currentSin) }
+                    },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -425,7 +418,10 @@ fun AssessmentQuestionnaireScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             OutlinedButton(
-                onClick = { viewModel.previousQuestion() },
+                onClick = {
+                    movingForward = false
+                    viewModel.previousQuestion()
+                },
                 enabled = safeIndex > 0,
                 shape = RoundedCornerShape(14.dp),
                 contentPadding = PaddingValues(vertical = 13.dp),
@@ -448,6 +444,7 @@ fun AssessmentQuestionnaireScreen(
                     if (isLastQuestion) {
                         onProtectAction { onFinishAssessment() }
                     } else {
+                        movingForward = true
                         viewModel.nextQuestion()
                     }
                 },
@@ -484,18 +481,30 @@ private fun DecisionCard(
     label: String,
     isSelected: Boolean,
     accentColor: Color,
-    containerColor: Color,
-    borderColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    val scale by animateFloatAsState(
+        targetValue = if (isSelected) 1.02f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "decision_card_scale"
+    )
+
+    GlassCard(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(RoundedCornerShape(20.dp))
             .clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = BorderStroke(if (isSelected) 2.dp else 1.dp, borderColor)
+        shape = RoundedCornerShape(20.dp),
+        isHighlighted = isSelected,
+        accentColor = if (isSelected) accentColor else null,
+        borderWidth = if (isSelected) 1.5.dp else 1.dp
     ) {
         Column(
             modifier = Modifier

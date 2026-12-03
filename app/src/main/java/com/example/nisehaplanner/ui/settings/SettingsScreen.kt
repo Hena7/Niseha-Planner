@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -62,6 +63,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.security.CryptoEngine
 import com.example.nisehaplanner.data.security.UnlockResult
+import com.example.nisehaplanner.ui.components.GlassBox
+import com.example.nisehaplanner.ui.components.GlassCard
 import com.example.nisehaplanner.ui.lock.BiometricHelper
 import com.example.nisehaplanner.ui.lock.PasswordRuleRow
 import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
@@ -111,11 +114,9 @@ fun SettingsScreen(
         item {
             SettingsSectionTitle(title = stringResource(R.string.security_privacy))
             Spacer(modifier = Modifier.height(6.dp))
-            Card(
+            GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                shape = RoundedCornerShape(24.dp)
             ) {
                 Column {
                     // Password Setup / Change Row
@@ -142,7 +143,8 @@ fun SettingsScreen(
                                     if (hasPasswordSet) R.string.change_password_title else R.string.setup_password_title
                                 ),
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
@@ -189,7 +191,8 @@ fun SettingsScreen(
                             Text(
                                 text = stringResource(R.string.biometric_title),
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
@@ -236,11 +239,9 @@ fun SettingsScreen(
         item {
             SettingsSectionTitle(title = stringResource(R.string.appearance))
             Spacer(modifier = Modifier.height(6.dp))
-            Card(
+            GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                shape = RoundedCornerShape(24.dp)
             ) {
                 Column {
                     // Theme Mode Selector
@@ -248,7 +249,8 @@ fun SettingsScreen(
                         Text(
                             text = stringResource(R.string.theme_mode_title),
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         SegmentedPillSelector(
@@ -273,7 +275,8 @@ fun SettingsScreen(
                         Text(
                             text = stringResource(R.string.font_size_title),
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         SegmentedPillSelector(
@@ -309,13 +312,10 @@ fun SettingsScreen(
         item {
             SettingsSectionTitle(title = stringResource(R.string.about_app))
             Spacer(modifier = Modifier.height(6.dp))
-            Card(
+            GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                shape = RoundedCornerShape(24.dp),
+                isHighlighted = true
             ) {
                 Column {
                     Row(
@@ -335,7 +335,8 @@ fun SettingsScreen(
                             Text(
                                 text = stringResource(R.string.app_name),
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
@@ -571,7 +572,8 @@ private fun SettingsSwitchRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
             )
             if (!subtitle.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(2.dp))
@@ -596,9 +598,9 @@ private fun <T> SegmentedPillSelector(
     selectedValue: T,
     onSelect: (T) -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+    val isDark = LocalIsDarkTheme.current
+    GlassBox(
+        shape = RoundedCornerShape(18.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -611,22 +613,28 @@ private fun <T> SegmentedPillSelector(
             options.forEach { (value, label) ->
                 val isSelected = selectedValue == value
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.secondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surface.copy(alpha = 0f)
+                    shape = RoundedCornerShape(14.dp),
+                    color = when {
+                        isSelected && isDark -> Color.White.copy(alpha = 0.18f)
+                        isSelected && !isDark -> MaterialTheme.colorScheme.secondaryContainer
+                        else -> Color.Transparent
                     },
                     border = if (isSelected) {
-                        BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f))
+                        BorderStroke(
+                            1.dp,
+                            if (isDark) Color.White.copy(alpha = 0.28f)
+                            else MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)
+                        )
                     } else null,
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .clickable { onSelect(value) }
                 ) {
                     Box(
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 6.dp, vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
