@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.R
+import com.example.nisehaplanner.data.confession.ConfessionStatementsCatalog
 import com.example.nisehaplanner.data.local.entity.SinItem
 import com.example.nisehaplanner.ui.components.AddCustomSinDialog
 import com.example.nisehaplanner.ui.components.GlassCard
@@ -225,7 +226,7 @@ fun MyListScreen(
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "${index + 1}. ${sin.titleAm}",
+                                    text = "${index + 1}. ${ConfessionStatementsCatalog.readingTextFor(sin)}",
                                     style = MaterialTheme.typography.titleLarge.copy(
                                         fontSize = 20.sp,
                                         lineHeight = 1.45.em
