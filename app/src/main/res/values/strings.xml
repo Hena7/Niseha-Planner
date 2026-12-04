@@ -123,7 +123,7 @@
     <string name="update_channel_desc">አዲስ የመተግበሪያ ስሪት ሲወጣ ያሳውቃል</string>
     <string name="update_notification_title">አዲስ የመተግበሪያ ዝማኔ አለ (v%1$s)</string>
     <string name="update_notification_default_body">የተሻሻለውን ስሪት ለማውረድና ለመጫን ይንኩ።</string>
-    <string name="update_check_title">ዝማኔዎችን አረጋግጥ</string>
+    <string name="update_check_title">Check Updates</string>
     <string name="update_check_idle_desc">አዲስ ስሪት መኖሩን ይፈትሹ</string>
     <string name="update_checking_desc">ዝማኔዎችን በመፈተሽ ላይ...</string>
     <string name="update_up_to_date_desc">የቅርብ ጊዜው ስሪት (%1$s) ላይ ነዎት</string>
