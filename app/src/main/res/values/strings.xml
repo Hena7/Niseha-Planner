@@ -176,7 +176,7 @@
     <string name="related_to">የተያያዘ ርዕስ</string>
     <string name="summarized_as">የንስሐ ማጠቃለያ</string>
     <string name="decision_righteous_prefix">ይህን በደል አልሠራሁም</string>
-    <string name="decision_righteous_label">ንጹሕ ነኝ</string>
+    <string name="decision_righteous_label">በቸርነቱ ተጠብቄአለሁ</string>
     <string name="decision_repenting_prefix">ይህን በደል ፈጽሜአለሁ</string>
     <string name="decision_repenting_label">ንስሐ እገባለሁ</string>
     <string name="biblical_references">የቅዱስ መጽሐፍ ማስረጃዎች</string>
@@ -224,5 +224,7 @@
     <!-- Branding -->
     <string name="branding_org_name">እንዳ ኢየሱስ ግቢ ጉባኤ</string>
     <string name="branding_prepared_by">በ እንዳ ኢየሱስ ግቢ ጉባኤ የተዘጋጀ</string>
+    <string name="welcome_prepared_by">በእንዳ ኢየሱስ ግቢ ጉባኤ የተዘጋጀ</string>
+    <string name="welcome_skip">Skip</string>
     <string name="branding_attribution_title">ያዘጋጀው</string>
 </resources>
