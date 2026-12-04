@@ -9,6 +9,7 @@ import com.example.nisehaplanner.data.preferences.UserPreferencesRepository
 import com.example.nisehaplanner.data.repository.PlannerRepository
 import com.example.nisehaplanner.data.security.EncryptedVaultStore
 import com.example.nisehaplanner.data.security.SecurityManager
+import com.example.nisehaplanner.worker.UpdateCheckWorker
 
 class NisehaPlannerApplication : Application() {
 
@@ -29,6 +30,7 @@ class NisehaPlannerApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        UpdateCheckWorker.schedulePeriodicCheck(this)
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             object : DefaultLifecycleObserver {
                 override fun onStop(owner: LifecycleOwner) {

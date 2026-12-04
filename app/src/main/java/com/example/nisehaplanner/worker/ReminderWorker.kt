@@ -1,23 +1,13 @@
 package com.example.nisehaplanner.worker
 
-import android.Manifest
-import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.graphics.BitmapFactory
-import android.os.Build
-import androidx.core.app.ActivityCompat
-import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import com.example.nisehaplanner.MainActivity
 import com.example.nisehaplanner.NisehaPlannerApplication
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.preferences.CustomReminder
@@ -51,76 +41,16 @@ class ReminderWorker(
         val resolvedMessage = (liveReminder?.message ?: inputMessage)
             .ifBlank { context.getString(R.string.default_reminder_message) }
 
-        showCustomNotification(
+        AppNotificationHelper.showNotification(
+            context = context,
+            channelId = "niseha_planner_reminders",
+            channelName = context.getString(R.string.reminder_settings),
+            channelDescription = context.getString(R.string.default_reminder_name),
             notificationId = 1000 + reminderId,
             title = resolvedTitle,
             message = resolvedMessage
         )
         return Result.success()
-    }
-
-    private fun showCustomNotification(
-        notificationId: Int,
-        title: String,
-        message: String
-    ) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ActivityCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
-                return
-            }
-        }
-
-        val channelId = "niseha_planner_reminders"
-        val notificationManager =
-            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                channelId,
-                context.getString(R.string.reminder_settings),
-                NotificationManager.IMPORTANCE_DEFAULT
-            ).apply {
-                description = context.getString(R.string.default_reminder_name)
-            }
-            notificationManager.createNotificationChannel(channel)
-        }
-
-        val launchIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
-        val contentIntent = PendingIntent.getActivity(
-            context,
-            notificationId,
-            launchIntent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-
-        val largeIconBitmap = runCatching {
-            val options = BitmapFactory.Options().apply { inSampleSize = 2 }
-            BitmapFactory.decodeResource(context.resources, R.drawable.ic_confession_banner, options)
-        }.getOrNull()
-
-        val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.drawable.ic_notification)
-            .apply {
-                if (largeIconBitmap != null) {
-                    setLargeIcon(largeIconBitmap)
-                }
-            }
-            .setColor(0xFF1B3A5C.toInt())
-            .setContentTitle(title)
-            .setContentText(message)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setContentIntent(contentIntent)
-            .setAutoCancel(true)
-            .build()
-
-        notificationManager.notify(notificationId, notification)
     }
 
     companion object {

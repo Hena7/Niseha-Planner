@@ -54,6 +54,8 @@ class UserPreferencesRepository(private val context: Context) {
         val PRAYER_REMINDER_MINUTE = intPreferencesKey("prayer_reminder_minute")
         val CUSTOM_REMINDERS_JSON = stringPreferencesKey("custom_reminders_json")
         val HAS_SEEN_DISCLAIMER = booleanPreferencesKey("has_seen_disclaimer")
+        val DISMISSED_UPDATE_VERSION_CODE = intPreferencesKey("dismissed_update_version_code")
+        val LAST_NOTIFIED_UPDATE_VERSION_CODE = intPreferencesKey("last_notified_update_version_code")
     }
 
     val isBiometricEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -164,6 +166,26 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun setHasSeenDisclaimer(seen: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.HAS_SEEN_DISCLAIMER] = seen
+        }
+    }
+
+    suspend fun getDismissedUpdateVersionCode(): Int {
+        return context.dataStore.data.first()[PreferencesKeys.DISMISSED_UPDATE_VERSION_CODE] ?: 0
+    }
+
+    suspend fun setDismissedUpdateVersionCode(versionCode: Int) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.DISMISSED_UPDATE_VERSION_CODE] = versionCode
+        }
+    }
+
+    suspend fun getLastNotifiedUpdateVersionCode(): Int {
+        return context.dataStore.data.first()[PreferencesKeys.LAST_NOTIFIED_UPDATE_VERSION_CODE] ?: 0
+    }
+
+    suspend fun setLastNotifiedUpdateVersionCode(versionCode: Int) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LAST_NOTIFIED_UPDATE_VERSION_CODE] = versionCode
         }
     }
 

@@ -116,8 +116,31 @@
     <string name="font_size_large">ትልቅ</string>
     <string name="dynamic_color_title">የስልኩ ገጽታ ቀለም</string>
     <string name="about_app">ስለ መተግበሪያው</string>
-    <string name="app_version">ስሪት 1.0</string>
-    <string name="privacy_guarantee">ያለ ኢንተርኔት በስልክዎ ላይ ብቻ የሚሠራ</string>
+    <string name="app_version">ስሪት 1.1</string>
+    <string name="app_version_format">ስሪት %1$s</string>
+    <string name="privacy_guarantee">የግል መረጃ በስልክዎ ብቻ የሚቀመጥ (ኢንተርኔት ለዝማኔ ብቻ)</string>
+    <string name="update_channel_name">የመተግበሪያ ዝማኔዎች</string>
+    <string name="update_channel_desc">አዲስ የመተግበሪያ ስሪት ሲወጣ ያሳውቃል</string>
+    <string name="update_notification_title">አዲስ የመተግበሪያ ዝማኔ አለ (v%1$s)</string>
+    <string name="update_notification_default_body">የተሻሻለውን ስሪት ለማውረድና ለመጫን ይንኩ።</string>
+    <string name="update_check_title">ዝማኔዎችን አረጋግጥ</string>
+    <string name="update_check_idle_desc">አዲስ ስሪት መኖሩን ይፈትሹ</string>
+    <string name="update_checking_desc">ዝማኔዎችን በመፈተሽ ላይ...</string>
+    <string name="update_up_to_date_desc">የቅርብ ጊዜው ስሪት (%1$s) ላይ ነዎት</string>
+    <string name="update_available_desc">አዲስ ስሪት (%1$s) ዝግጁ ነው</string>
+    <string name="update_error_check_desc">ዝማኔውን ማረጋገጥ አልተቻለም (ኢንተርኔትዎን ያረጋግጡ)</string>
+    <string name="update_dialog_title">አዲስ የመተግበሪያ ዝማኔ አለ</string>
+    <string name="update_version_change">አሁን: %1$s  →  አዲስ: %2$s</string>
+    <string name="update_downloading_progress">ዝማኔ በመውረድ ላይ... %1$d%%</string>
+    <string name="update_permission_needed">ዝማኔውን ለመጫን በመሣሪያው ቅንብር ውስጥ ከዚህ መተግበሪያ የመጫን ፈቃድ ይስጡ።</string>
+    <string name="update_grant_permission">የመጫን ፈቃድ ስጥ</string>
+    <string name="update_install_now">አሁኑኑ ጫን</string>
+    <string name="update_download_install">አውርድና ጫን</string>
+    <string name="update_later">በኋላ</string>
+    <string name="update_retry">እንደገና ሞክር</string>
+    <string name="update_open_browser">በብራውዘር አውርድ</string>
+    <string name="update_download_failed">ዝማኔውን ማውረድ አልተቻለም። እባክዎ ኢንተርኔትዎን አረጋግጠው እንደገና ይሞክሩ።</string>
+    <string name="update_install_failed">የመጫኛ መስኮቱን መክፈት አልተቻለም። በብራውዘር አውርደው መጫን ይችላሉ።</string>
 
     <!-- Biometric Lock -->
     <string name="lock_screen_title">የንስሐ ዕቅድ ተቆልፏል</string>
@@ -139,7 +162,7 @@
     <string name="home_disclaimer_button">ማሳሰቢያ እና ምስጢራዊነት</string>
     <string name="disclaimer_title">ማሳሰቢያ</string>
     <string name="disclaimer_confidential">ሙሉ በሙሉ ምስጢራዊ</string>
-    <string name="disclaimer_body_privacy">ይህ መተግበሪያ ስም፣ ኢሜይል፣ አድራሻ ወይም ማንኛውንም የግል መረጃ አይሰበስብም፤ የኢንተርኔት ግንኙነትም አይጠቀምም። ሁሉም መረጃዎች በስልክዎ ላይ ብቻ ይቀመጣሉ።</string>
+    <string name="disclaimer_body_privacy">ይህ መተግበሪያ ስም፣ ኢሜይል፣ አድራሻ ወይም ማንኛውንም የግል መረጃ አይሰበስብም። የኢንተርኔት ግንኙነት የሚጠቀመው አዲስ የመተግበሪያ ዝማኔ መኖሩን ለማረጋገጥና ለማውረድ ብቻ ነው። ሁሉም የንስሐ መረጃዎች በስልክዎ ላይ ብቻ ይቀመጣሉ።</string>
     <string name="disclaimer_body_age">ይህ የንስሐ ዕቅድ መተግበሪያ ዕድሜያቸው ከ13 ዓመት በላይ ለሆኑ ተጠቃሚዎች የተዘጋጀ ነው።</string>
     <string name="disclaimer_body_purpose">የዚህ መተግበሪያ ዓላማ ተነሳሒው ሰው ከንስሐ አባቱ ጋር ለሚያደርገው ንስሐ እንዲዘጋጅ ማገዝ ነው።</string>
     <string name="disclaimer_body_priest">መተግበሪያው በምንም መልኩ ከካህን ፊት የሚደረገውን ንስሐና የሚሰጠውን የፍትሐት ጸሎት አይተካም።</string>

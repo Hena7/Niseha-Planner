@@ -2,6 +2,8 @@ package com.example.nisehaplanner.ui.navigation
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -97,6 +99,7 @@ import com.example.nisehaplanner.ui.assessment.AssessmentQuestionnaireScreen
 import com.example.nisehaplanner.ui.assessment.SelfAssessmentViewModel
 import com.example.nisehaplanner.ui.components.GlassAmbientBackground
 import com.example.nisehaplanner.ui.components.GlassBox
+import com.example.nisehaplanner.ui.components.UpdateAvailableDialog
 import com.example.nisehaplanner.ui.examine.ExamineScreen
 import com.example.nisehaplanner.ui.examine.ExamineViewModel
 import com.example.nisehaplanner.ui.home.HomeScreen
@@ -110,6 +113,7 @@ import com.example.nisehaplanner.ui.prayers.PrayersListScreen
 import com.example.nisehaplanner.ui.settings.SettingsScreen
 import com.example.nisehaplanner.ui.settings.SettingsViewModel
 import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
+import com.example.nisehaplanner.ui.update.AppUpdateViewModel
 import kotlinx.coroutines.launch
 
 sealed class Screen(
@@ -197,6 +201,8 @@ fun AppNavigation(
     planPrayersViewModel: PlanPrayersViewModel,
     settingsViewModel: SettingsViewModel,
     selfAssessmentViewModel: SelfAssessmentViewModel,
+    appUpdateViewModel: AppUpdateViewModel,
+    notificationUpdateTick: Int = 0,
     navController: NavHostController = rememberNavController()
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -209,7 +215,38 @@ fun AppNavigation(
     val hasSeenDisclaimer by settingsViewModel.hasSeenDisclaimer.collectAsStateWithLifecycle()
     val hasPasswordSet by settingsViewModel.hasPasswordSet.collectAsStateWithLifecycle()
     val requiresSecuritySetupRedirect by settingsViewModel.requiresSecuritySetupRedirect.collectAsStateWithLifecycle()
+    val updateUiState by appUpdateViewModel.updateUiState.collectAsStateWithLifecycle()
+    val showUpdateDialog by appUpdateViewModel.showUpdateDialog.collectAsStateWithLifecycle()
     val selectedCount = selectedSins.size
+
+    val installPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) {
+        appUpdateViewModel.retryInstallAfterPermission()
+    }
+
+    LaunchedEffect(Unit) {
+        appUpdateViewModel.checkForUpdates(isManual = false)
+    }
+
+    LaunchedEffect(notificationUpdateTick) {
+        if (notificationUpdateTick > 0) {
+            appUpdateViewModel.checkForUpdates(isManual = true)
+        }
+    }
+
+    if (showUpdateDialog) {
+        UpdateAvailableDialog(
+            state = updateUiState,
+            installedVersionName = appUpdateViewModel.installedVersionName,
+            onStartDownload = { info -> appUpdateViewModel.startDownloadAndInstall(info) },
+            onRequestInstallPermission = {
+                installPermissionLauncher.launch(appUpdateViewModel.createUnknownSourcesIntent())
+            },
+            onLaunchInstaller = { appUpdateViewModel.retryInstallAfterPermission() },
+            onDismiss = { appUpdateViewModel.dismissDialog() }
+        )
+    }
 
     var showSecuritySetupOverlay by remember { mutableStateOf(false) }
     var isJitTriggered by remember { mutableStateOf(false) }
@@ -754,7 +791,11 @@ fun AppNavigation(
                             isJitTriggered = false
                             pendingProtectedAction = null
                             showSecuritySetupOverlay = true
-                        }
+                        },
+                        updateUiState = updateUiState,
+                        installedVersionName = appUpdateViewModel.installedVersionName,
+                        onCheckForUpdates = { appUpdateViewModel.checkForUpdates(isManual = true) },
+                        onOpenUpdateDialog = { appUpdateViewModel.openDialog() }
                     )
                 }
             }

@@ -1,5 +1,6 @@
 package com.example.nisehaplanner
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.WindowManager
@@ -17,10 +18,12 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.nisehaplanner.data.update.AppUpdateManager
 import com.example.nisehaplanner.ui.assessment.SelfAssessmentViewModel
 import com.example.nisehaplanner.ui.assessment.SelfAssessmentViewModelFactory
 import com.example.nisehaplanner.ui.components.GlassAmbientBackground
@@ -35,6 +38,8 @@ import com.example.nisehaplanner.ui.planprayers.PlanPrayersViewModelFactory
 import com.example.nisehaplanner.ui.settings.SettingsViewModel
 import com.example.nisehaplanner.ui.settings.SettingsViewModelFactory
 import com.example.nisehaplanner.ui.theme.NisehaPlannerTheme
+import com.example.nisehaplanner.ui.update.AppUpdateViewModel
+import com.example.nisehaplanner.ui.update.AppUpdateViewModelFactory
 import com.example.nisehaplanner.ui.welcome.WelcomeScreen
 
 private enum class LaunchStage {
@@ -71,8 +76,25 @@ class MainActivity : AppCompatActivity() {
         SelfAssessmentViewModelFactory(app.repository)
     }
 
+    private val appUpdateViewModel: AppUpdateViewModel by viewModels {
+        AppUpdateViewModelFactory(app, app.userPreferencesRepository)
+    }
+
+    private var notificationUpdateTick by mutableIntStateOf(0)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(AppUpdateManager.EXTRA_TRIGGER_UPDATE_CHECK, false)) {
+            notificationUpdateTick++
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (intent?.getBooleanExtra(AppUpdateManager.EXTRA_TRIGGER_UPDATE_CHECK, false) == true) {
+            notificationUpdateTick++
+        }
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
 
@@ -164,7 +186,9 @@ class MainActivity : AppCompatActivity() {
                                     myListViewModel = myListViewModel,
                                     planPrayersViewModel = planPrayersViewModel,
                                     settingsViewModel = settingsViewModel,
-                                    selfAssessmentViewModel = selfAssessmentViewModel
+                                    selfAssessmentViewModel = selfAssessmentViewModel,
+                                    appUpdateViewModel = appUpdateViewModel,
+                                    notificationUpdateTick = notificationUpdateTick
                                 )
                             }
                         }

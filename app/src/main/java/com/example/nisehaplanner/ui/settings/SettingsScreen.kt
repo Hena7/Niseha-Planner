@@ -31,6 +31,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -70,12 +71,18 @@ import com.example.nisehaplanner.ui.components.rememberScreenVisible
 import com.example.nisehaplanner.ui.lock.BiometricHelper
 import com.example.nisehaplanner.ui.lock.PasswordRuleRow
 import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
+import com.example.nisehaplanner.ui.update.UpdateErrorReason
+import com.example.nisehaplanner.ui.update.UpdateUiState
 import kotlin.math.ceil
 
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     onOpenSecuritySetup: () -> Unit = {},
+    updateUiState: UpdateUiState = UpdateUiState.Idle,
+    installedVersionName: String = "1.1",
+    onCheckForUpdates: () -> Unit = {},
+    onOpenUpdateDialog: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -353,7 +360,7 @@ fun SettingsScreen(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = stringResource(R.string.app_version),
+                                text = stringResource(R.string.app_version_format, installedVersionName),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -363,6 +370,88 @@ fun SettingsScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.secondary,
                                 fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        thickness = 0.75.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                    )
+
+                    val updateStatusText = when (updateUiState) {
+                        is UpdateUiState.Checking -> stringResource(R.string.update_checking_desc)
+                        is UpdateUiState.UpToDate -> stringResource(
+                            R.string.update_up_to_date_desc,
+                            updateUiState.installedVersionName
+                        )
+                        is UpdateUiState.UpdateAvailable -> stringResource(
+                            R.string.update_available_desc,
+                            updateUiState.info.versionName
+                        )
+                        is UpdateUiState.Downloading -> stringResource(
+                            R.string.update_downloading_progress,
+                            (updateUiState.progress * 100).toInt().coerceIn(0, 100)
+                        )
+                        is UpdateUiState.ReadyToInstall -> stringResource(
+                            R.string.update_available_desc,
+                            updateUiState.info.versionName
+                        )
+                        is UpdateUiState.Error -> when (updateUiState.reason) {
+                            UpdateErrorReason.CHECK_FAILED -> stringResource(R.string.update_error_check_desc)
+                            UpdateErrorReason.DOWNLOAD_FAILED -> stringResource(R.string.update_download_failed)
+                            UpdateErrorReason.INSTALL_FAILED -> stringResource(R.string.update_install_failed)
+                        }
+                        UpdateUiState.Idle -> stringResource(R.string.update_check_idle_desc)
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                when (updateUiState) {
+                                    is UpdateUiState.UpdateAvailable,
+                                    is UpdateUiState.Downloading,
+                                    is UpdateUiState.ReadyToInstall -> onOpenUpdateDialog()
+                                    else -> onCheckForUpdates()
+                                }
+                            }
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.update_check_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = updateStatusText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (updateUiState is UpdateUiState.UpdateAvailable) {
+                                    MaterialTheme.colorScheme.secondary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
+                            )
+                        }
+                        if (updateUiState is UpdateUiState.Checking) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
