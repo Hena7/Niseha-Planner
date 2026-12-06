@@ -93,6 +93,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.prayers.ConfessionalPrayersCatalog
+import com.example.nisehaplanner.data.preferences.AppLanguage
 import com.example.nisehaplanner.ui.assessment.AssessmentOptionsScreen
 import com.example.nisehaplanner.ui.assessment.AssessmentOverviewScreen
 import com.example.nisehaplanner.ui.assessment.AssessmentQuestionnaireScreen
@@ -215,6 +216,7 @@ fun AppNavigation(
     val hasSeenDisclaimer by settingsViewModel.hasSeenDisclaimer.collectAsStateWithLifecycle()
     val hasPasswordSet by settingsViewModel.hasPasswordSet.collectAsStateWithLifecycle()
     val requiresSecuritySetupRedirect by settingsViewModel.requiresSecuritySetupRedirect.collectAsStateWithLifecycle()
+    val appLanguage by settingsViewModel.appLanguage.collectAsStateWithLifecycle()
     val updateUiState by appUpdateViewModel.updateUiState.collectAsStateWithLifecycle()
     val showUpdateDialog by appUpdateViewModel.showUpdateDialog.collectAsStateWithLifecycle()
     val selectedCount = selectedSins.size
@@ -239,6 +241,7 @@ fun AppNavigation(
         UpdateAvailableDialog(
             state = updateUiState,
             installedVersionName = appUpdateViewModel.installedVersionName,
+            appLanguage = appLanguage,
             onStartDownload = { info -> appUpdateViewModel.startDownloadAndInstall(info) },
             onRequestInstallPermission = {
                 installPermissionLauncher.launch(appUpdateViewModel.createUnknownSourcesIntent())
@@ -360,7 +363,7 @@ fun AppNavigation(
                         .verticalScroll(rememberScrollState())
                         .padding(vertical = 8.dp)
                 ) {
-                    ConfessionalPrayersCatalog.prayers.forEach { prayer ->
+                    ConfessionalPrayersCatalog.getPrayers(appLanguage).forEach { prayer ->
                         NavigationDrawerItem(
                             label = {
                                 Text(
@@ -436,7 +439,7 @@ fun AppNavigation(
                             val titleText = when {
                                 showSecuritySetupOverlay -> stringResource(R.string.security_setup_title)
                                 isReadingModeActive -> stringResource(R.string.confession_mode)
-                                isPrayerReaderActive -> ConfessionalPrayersCatalog.findById(activePrayerId).titleAm
+                                isPrayerReaderActive -> ConfessionalPrayersCatalog.findById(activePrayerId, appLanguage).titleAm
                                 currentRoute == Screen.PrayersList.route -> stringResource(R.string.prayers_section_title)
                                 currentRoute == Screen.Home.route -> stringResource(R.string.app_name)
                                 currentRoute == Screen.Examine.route -> stringResource(R.string.tab_examine)
@@ -725,6 +728,7 @@ fun AppNavigation(
                 composable(Screen.MyList.route) {
                     MyListScreen(
                         viewModel = myListViewModel,
+                        appLanguage = appLanguage,
                         onExploreClick = { navigateToTab(Screen.Examine.route) },
                         onProtectAction = ::runProtectedAction
                     )
@@ -732,13 +736,15 @@ fun AppNavigation(
                 composable(Screen.PlanPrayers.route) {
                     PlanPrayersScreen(
                         viewModel = planPrayersViewModel,
+                        appLanguage = appLanguage,
                         onOpenPrayer = { prayerId -> openPrayerReader(prayerId) },
                         onProtectAction = ::runProtectedAction
                     )
                 }
                 composable(Screen.PrayersList.route) {
                     PrayersListScreen(
-                        onSelectPrayer = { prayerId -> openPrayerReader(prayerId) }
+                        onSelectPrayer = { prayerId -> openPrayerReader(prayerId) },
+                        prayers = ConfessionalPrayersCatalog.getPrayers(appLanguage)
                     )
                 }
                 composable(
@@ -747,6 +753,7 @@ fun AppNavigation(
                 ) {
                     PrayerReaderScreen(
                         prayerId = activePrayerId,
+                        appLanguage = appLanguage,
                         onSelectPrayer = { targetId ->
                             activePrayerId = targetId
                         }
@@ -780,6 +787,7 @@ fun AppNavigation(
                 composable(Screen.AssessmentQuestionnaire.route) {
                     AssessmentQuestionnaireScreen(
                         viewModel = selfAssessmentViewModel,
+                        appLanguage = appLanguage,
                         onFinishAssessment = { navigateToTab(Screen.MyList.route) },
                         onProtectAction = ::runProtectedAction
                     )

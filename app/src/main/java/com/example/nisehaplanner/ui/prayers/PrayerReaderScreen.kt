@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.em
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.prayers.ConfessionalPrayer
 import com.example.nisehaplanner.data.prayers.ConfessionalPrayersCatalog
+import com.example.nisehaplanner.data.preferences.AppLanguage
 import com.example.nisehaplanner.ui.components.StaggeredEntrance
 import com.example.nisehaplanner.ui.components.rememberScreenVisible
 import com.example.nisehaplanner.ui.theme.EthiopicSerifFamily
@@ -42,10 +43,11 @@ import com.example.nisehaplanner.ui.theme.EthiopicSerifFamily
 @Composable
 fun PrayerReaderScreen(
     prayerId: String,
+    appLanguage: AppLanguage = AppLanguage.AMHARIC,
     onSelectPrayer: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val prayers = ConfessionalPrayersCatalog.prayers
+    val prayers = ConfessionalPrayersCatalog.getPrayers(appLanguage)
     val visible = rememberScreenVisible()
     val targetIndex = prayers.indexOfFirst { it.id == prayerId }.coerceAtLeast(0)
     val pagerState = rememberPagerState(

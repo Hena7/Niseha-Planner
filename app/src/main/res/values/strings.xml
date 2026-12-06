@@ -39,6 +39,8 @@
     <string name="confession_mode_exit">ውጣ</string>
     <string name="add_custom_sin">አዲስ ኃጢአት/ማስታወሻ ጨምር</string>
     <string name="custom_sin_title">የኃጢአቱ ወይም የማስታወሻው ርዕስ</string>
+    <string name="custom_sin_question">የግል ንስሐ ማስታወሻ</string>
+    <string name="custom_sin_explanation">በእርስዎ የተጨመረ የግል የንስሐ ኃጢአት/ማስታወሻ።</string>
     <string name="complete_confession">ንስሐ ተፈጽሟል - ዝርዝሩን አጽዳ</string>
     <string name="confirm_wipe_title">ንስሐ ተፈጽሟል?</string>
     <string name="confirm_wipe_message">ይህ እርምጃ ሁሉንም የተመረጡ ኃጢአቶች፣ የተጨመሩ ማስታወሻዎችን እና የግል ኃጢአቶችን ያጸዳል። የዛሬው ቀን የንስሐ ቀን ሆኖ ይመዘገባል። እርግጠኛ ነዎት?</string>
@@ -106,6 +108,9 @@
     <string name="biometric_title">በጣት አሻራ / ፊት መክፈት</string>
     <string name="biometric_desc">መተግበሪያውን ለመክፈት የጣት አሻራ ወይም የፊት መለያ ይጠቀማል።</string>
     <string name="appearance">መልክ እና ቅርጸ-ቁምፊ</string>
+    <string name="language_title">ቋንቋ</string>
+    <string name="language_amharic">አማርኛ</string>
+    <string name="language_tigrinya">ትግርኛ</string>
     <string name="theme_mode_title">የገጽታ ቀለም</string>
     <string name="theme_mode_system">የስርዓቱ</string>
     <string name="theme_mode_light">ብርሃን</string>

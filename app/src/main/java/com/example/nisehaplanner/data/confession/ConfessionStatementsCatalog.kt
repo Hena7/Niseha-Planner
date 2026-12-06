@@ -1,10 +1,11 @@
 package com.example.nisehaplanner.data.confession
 
 import com.example.nisehaplanner.data.local.entity.SinItem
+import com.example.nisehaplanner.data.preferences.AppLanguage
 
 /**
- * First-person Amharic confession statements ("I have done...") used in Confession Reading Mode
- * so penitents can read their selected items naturally as a personal confession.
+ * First-person Amharic and Ethiopian Tigrinya confession statements ("I have done...")
+ * used in Confession Reading Mode so penitents can read selected items as a personal confession.
  */
 object ConfessionStatementsCatalog {
 
@@ -38,8 +39,45 @@ object ConfessionStatementsCatalog {
         27 to "ሌሎችን እያስተማርኩና እያገለገልኩ የራሴን የግል ንስሐ፣ ጸሎትና መንፈሳዊ ሕይወት ቸል ብያለሁ።"
     )
 
-    fun readingTextFor(sin: SinItem): String {
+    val firstPersonStatementsTiById: Map<Int, String> = mapOf(
+        1 to "ካብ እግዚኣብሔር ወጻኢ ካልኦት ጣዖታት ወይ ንዋታዊ ነገራት ኣምሊኸ ኣለኹ፤ ሃብቲ፣ ዝና ወይ ሰባት ከዓ ካብ እግዚኣብሔር ኣብሊጸ ኣለኹ።",
+        2 to "ቅዱስ ስም እግዚኣብሔር ብኸንቱን ብዘይ ኣኽብሮትን ጸዊዐ ኣለኹ፤ ወይውን ብሓሶት ምሒለ ኣለኹ።",
+        3 to "መዓልቲ ሰንበትን መዓልቲ እግዚኣብሔርን ኣየኽበርኩን፤ ብዘይ እኹል ምኽንያትውን ካብ ቅዳሴን ጸሎትን ተሪፈ ኣለኹ።",
+        4 to "ንወለደይ፣ ንመምህራነይን ንዓበይተይን ኣየኽበርኩን፤ ኣይተኣዘዝኩዎምን ወይ ብቓልን ብግብርን ኣሕዚነዮም ኣለኹ።",
+        5 to "ኣብ ልዕሊ ሰብ በደል ፈጺመ ኣለኹ፤ ኣብ ልበይውን ቂም፣ ጽልኢ ወይ ናይ ሕነ ሓሳብ ሒዘ ኣለኹ።",
+        6 to "ስጋይን ኣእምሮይን ብንጽህና ኣይሓለኹን፤ ብዝሙት ወይ ምስ ስነ-ምግባር ዝጻረር ናይ ስጋ ሓጢኣት ወዲቐ ኣለኹ።",
+        7 to "ሰሪቐ ኣለኹ፤ ናተይ ዘይኮነ ገንዘብ ወይ ንብረት ብዘይ ፍቓድ ወሲደ ኣለኹ፣ ወይ ከዓ ኣብ ቦታ ስራሕ ሰዓትን ንብረትን ኣባኺነ ኣለኹ።",
+        8 to "ሓሶት ተዛሪበ ኣለኹ፤ ብሓሶት መስኪረ፣ ስም ሰብ ኣጥፊአ ወይውን ኣብ ሕሜት ተኻፊለ ኣለኹ።",
+        9 to "ኣብ ኣእምሮይ ክፉእ፣ ናይ ፍትወት ወይ ናይ ቅንኢ ሓሳባትን ሕማቕ ትምኒታትን ኣተኣናጊደ ኣለኹ።",
+        10 to "ካብ ኣፈይ ናይ ጸርፊ፣ ቍጥዓ፣ ላግጽን ነቐፌታን ቃላት ኣውጺአ ኣለኹ፤ ብዘረባይውን ንሰባት ኣቝሲለ ኣለኹ።",
+        11 to "ንርእሰይ ካብ ካልኦት ንላዕሊ ገይረ ብትዕቢት ተነፊሐ ኣለኹ፤ ብምምካሕውን ተመላሊሰ ኣለኹ።",
+        12 to "ብዕቤት፣ ሃብቲ ወይ ዓወት ካልኦት ሰባት ቀኒአ ኣለኹ፤ ኣብ ልበይውን ምቕናእ ሒዘ ኣለኹ።",
+        13 to "ነቶም ዝበደሉኒ ሰባት ብሓቂ ይቕረ ኣይበልኩሎምን፤ ኣብ ልበይውን ሕነ ሓሲበ ኣለኹ።",
+        14 to "ነቶም ዝጠመዩን ዝተሸገሩን ንምሕጋዝ ዕሽሽ ኢለ ኣለኹ፤ ስስዐኛን ጨካንንውን ኮይነ ኣለኹ።",
+        15 to "መዓልታዊ ጸሎተይ፣ ምንባብ መጽሓፍ ቅዱስን መንፈሳዊ ሕይወተይን ዕሽሽ ኢለ ኣለኹ።",
+        16 to "ኣብ ጊዜ ፈተና ብፍቓድ እግዚኣብሔር ኣይተኣመንኩን፤ ኣብ ልዕሊኡውን ኣጉረምሪመ ወይ ኣማሪረ ኣለኹ።",
+        17 to "ነቶም ዝተኣዘዙ ኣጽዋማትን ሱባኤታትን ኣቕሊለ ኣለኹ፤ ብዘይ እኹል ምኽንያትውን ጾም ስዒረ ኣለኹ።",
+        18 to "ብትህኪት ተመላሊሰ ኣለኹ፤ ጊዜይውን ብኸንቱን ብዘይጠቅም ነገራትን ኣባኺነ ኣለኹ።",
+        19 to "ሰኺረ ኣለኹ፤ ኣእምሮይ ብዘደንዝዙ መስተታት ወይ ወልፍታትን ብዕልግናን ተመላሊሰ ኣለኹ።",
+        20 to "ኣብ መግብን መስተን መጠነይ ኣይፈለጥኩን፤ ስስዐኛ ኮይነ ወይ ፍትወት ስጋይ ኣይገታእኩን።",
+        21 to "ዓይነይን እዝነይን ካብ ዘርክሱ ምስልታት፣ ፊልምታትን ሚድያታትን ኣይሓለኹን፤ ፍትወት ስጋ ዘለዓዕሉ ነገራትውን ተመልኪተ ኣለኹ።",
+        22 to "ኣብ ስርሐይ፣ ኣተሓሕዛ ገንዘበይን ኣብ ዝተዋህበኒ ሓላፍነትን እሙን ኣይኮንኩን፤ ብምትላል፣ ብጉቦ ወይ ፍትሒ ብምጕዳል በዲለ ኣለኹ።",
+        23 to "ኣብ ሓዳር ተኣማንነት፣ ፍቕርን ምክብባርን ኣጕዲለ ኣለኹ፤ ንመጻምድተይውን ብቍጥዓ፣ ብሸለልትነት ወይ ብሓሳብን ብግብርን በዲለ ኣለኹ።",
+        24 to "ንስድራ ቤተይን ንደቀይን ብመንፈሳዊ ስርዓት፣ ብጸሎትን ብጽቡቕ ኣርኣያነትን ኣይመራሕኩን፤ ሓላፍነተይውን ዕሽሽ ኢለ ኣለኹ።",
+        25 to "ነቲ ዝተዋህበኒ ኣገልግሎት ቤተ ክርስቲያን ብዘይ መንፈሳዊ ምድላው፣ ብዘይ ንጽህናን ብዘይ ኣኽብሮትን ብሸለልትነትን ብልማድን ፈጺመዮ ኣለኹ።",
+        26 to "ኣብ ኣገልግሎተይ ብትዕቢት ተመላሊሰ ኣለኹ፤ ከንቱ ውዳሴ ሰባት ደልየ፣ ብቓለይ ወይ ብግብረይውን ንካልኦት መዓንቀፊ ኾይነ ኣለኹ።",
+        27 to "ንኻልኦት እናመሃርኩን እናገልገልኩን ናይ ባዕለይ ውልቃዊ ንስሓ፣ ጸሎትን መንፈሳዊ ሕይወትን ዕሽሽ ኢለ ኣለኹ።"
+    )
+
+    fun readingTextFor(
+        sin: SinItem,
+        language: AppLanguage = AppLanguage.AMHARIC
+    ): String {
         if (sin.isCustom) return sin.titleAm
-        return firstPersonStatementsById[sin.id] ?: sin.titleAm
+        val map = when (language) {
+            AppLanguage.TIGRINYA -> firstPersonStatementsTiById
+            AppLanguage.AMHARIC -> firstPersonStatementsById
+        }
+        return map[sin.id] ?: sin.titleAm
     }
 }

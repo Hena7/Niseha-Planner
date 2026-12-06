@@ -56,6 +56,7 @@ class UserPreferencesRepository(private val context: Context) {
         val HAS_SEEN_DISCLAIMER = booleanPreferencesKey("has_seen_disclaimer")
         val DISMISSED_UPDATE_VERSION_CODE = intPreferencesKey("dismissed_update_version_code")
         val LAST_NOTIFIED_UPDATE_VERSION_CODE = intPreferencesKey("last_notified_update_version_code")
+        val APP_LANGUAGE = stringPreferencesKey("app_language")
     }
 
     val isBiometricEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -78,6 +79,10 @@ class UserPreferencesRepository(private val context: Context) {
         preferences[PreferencesKeys.DYNAMIC_COLOR_ENABLED] ?: false
     }
 
+    val appLanguage: Flow<AppLanguage> = context.dataStore.data.map { preferences ->
+        AppLanguage.fromCode(preferences[PreferencesKeys.APP_LANGUAGE])
+    }
+
     val customReminders: Flow<List<CustomReminder>> = context.dataStore.data.map { preferences ->
         parseOrMigrateReminders(preferences)
     }
@@ -86,35 +91,83 @@ class UserPreferencesRepository(private val context: Context) {
         preferences[PreferencesKeys.HAS_SEEN_DISCLAIMER] ?: false
     }
 
+    suspend fun getAppLanguageSnapshot(): AppLanguage {
+        val preferences = context.dataStore.data.first()
+        return AppLanguage.fromCode(preferences[PreferencesKeys.APP_LANGUAGE])
+    }
+
+    suspend fun setAppLanguage(language: AppLanguage) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.APP_LANGUAGE] = language.code
+        }
+    }
+
     suspend fun getCustomRemindersSnapshot(): List<CustomReminder> {
         val preferences = context.dataStore.data.first()
         return parseOrMigrateReminders(preferences)
     }
 
     private fun buildDefaultReminder(
+        localizedContext: Context,
         enabled: Boolean = false,
         dayOfWeek: Int = Calendar.SATURDAY,
         hour: Int = 9,
         minute: Int = 0
     ): CustomReminder = CustomReminder(
         id = CustomReminder.DEFAULT_REMINDER_ID,
-        name = context.getString(R.string.default_reminder_name),
-        message = context.getString(R.string.default_reminder_message),
+        name = localizedContext.getString(R.string.default_reminder_name),
+        message = localizedCtxOrNullMessage(localizedContext),
         enabled = enabled,
         dayOfWeek = dayOfWeek,
         hour = hour,
         minute = minute
     )
 
+    private fun localizedCtxOrNullMessage(localizedContext: Context): String {
+        return localizedContext.getString(R.string.default_reminder_message)
+    }
+
     private fun parseOrMigrateReminders(preferences: Preferences): List<CustomReminder> {
+        val lang = AppLanguage.fromCode(preferences[PreferencesKeys.APP_LANGUAGE])
+        val localizedContext = context.localizedContextFor(lang)
+        val amContext = context.localizedContextFor(AppLanguage.AMHARIC)
+        val tiContext = context.localizedContextFor(AppLanguage.TIGRINYA)
+        val knownDefaultNames = setOf(
+            amContext.getString(R.string.default_reminder_name),
+            tiContext.getString(R.string.default_reminder_name)
+        )
+        val knownDefaultMessages = setOf(
+            amContext.getString(R.string.default_reminder_message),
+            tiContext.getString(R.string.default_reminder_message)
+        )
+
         val json = preferences[PreferencesKeys.CUSTOM_REMINDERS_JSON]
         if (!json.isNullOrBlank()) {
-            return ensureDefaultReminder(decodeRemindersJson(json)) {
-                buildDefaultReminder()
+            val baseList = ensureDefaultReminder(decodeRemindersJson(json)) {
+                buildDefaultReminder(localizedContext)
+            }
+            return baseList.map { reminder ->
+                if (reminder.id != CustomReminder.DEFAULT_REMINDER_ID) {
+                    reminder
+                } else {
+                    reminder.copy(
+                        name = if (reminder.name in knownDefaultNames) {
+                            localizedContext.getString(R.string.default_reminder_name)
+                        } else {
+                            reminder.name
+                        },
+                        message = if (reminder.message in knownDefaultMessages) {
+                            localizedContext.getString(R.string.default_reminder_message)
+                        } else {
+                            reminder.message
+                        }
+                    )
+                }
             }
         }
         return listOf(
             buildDefaultReminder(
+                localizedContext = localizedContext,
                 enabled = preferences[PreferencesKeys.REMINDER_ENABLED] ?: false,
                 dayOfWeek = preferences[PreferencesKeys.CONFESSION_REMINDER_DAY] ?: Calendar.SATURDAY,
                 hour = preferences[PreferencesKeys.CONFESSION_REMINDER_HOUR] ?: 9,

@@ -1,12 +1,16 @@
 package com.example.nisehaplanner.ui.settings
 
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.nisehaplanner.data.preferences.AppLanguage
 import com.example.nisehaplanner.data.preferences.UserPreferencesRepository
 import com.example.nisehaplanner.data.repository.PlannerRepository
 import com.example.nisehaplanner.data.security.SecurityManager
 import com.example.nisehaplanner.data.security.UnlockResult
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -53,6 +57,14 @@ class SettingsViewModel(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = null
+    )
+
+    val loadedAppLanguage: Flow<AppLanguage> = userPreferencesRepository.appLanguage
+
+    val appLanguage: StateFlow<AppLanguage> = userPreferencesRepository.appLanguage.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = AppLanguage.AMHARIC
     )
 
     fun setupPassword(password: String): Boolean {
@@ -119,6 +131,15 @@ class SettingsViewModel(
     fun markDisclaimerSeen() {
         viewModelScope.launch {
             userPreferencesRepository.setHasSeenDisclaimer(true)
+        }
+    }
+
+    fun setAppLanguage(language: AppLanguage) {
+        viewModelScope.launch {
+            userPreferencesRepository.setAppLanguage(language)
+            AppCompatDelegate.setApplicationLocales(
+                LocaleListCompat.forLanguageTags(language.code)
+            )
         }
     }
 }

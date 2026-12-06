@@ -1,6 +1,7 @@
 package com.example.nisehaplanner.data.repository
 
 import android.content.Context
+import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.local.AppDatabase
 import com.example.nisehaplanner.data.local.dao.ConfessionHistoryDao
 import com.example.nisehaplanner.data.local.dao.PenanceNoteDao
@@ -8,10 +9,14 @@ import com.example.nisehaplanner.data.local.dao.SinDao
 import com.example.nisehaplanner.data.local.entity.ConfessionHistory
 import com.example.nisehaplanner.data.local.entity.PenanceNote
 import com.example.nisehaplanner.data.local.entity.SinItem
+import com.example.nisehaplanner.data.preferences.AppLanguage
 import com.example.nisehaplanner.data.preferences.UserPreferencesRepository
+import com.example.nisehaplanner.data.preferences.localizedContextFor
 import com.example.nisehaplanner.data.security.CustomSinPayload
 import com.example.nisehaplanner.data.security.EncryptedVaultStore
 import com.example.nisehaplanner.data.security.PenanceNotePayload
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -27,6 +32,10 @@ class PlannerRepository(
     val userPreferencesRepository: UserPreferencesRepository,
     private val vaultStore: EncryptedVaultStore
 ) {
+    private val tigrinyaBuiltInsById: Map<Int, SinItem> by lazy {
+        loadLocalizedSinsAsset("sins_ti.json")
+    }
+
     init {
         CoroutineScope(Dispatchers.IO).launch {
             AppDatabase.checkAndPopulateIfEmpty(context, sinDao)
@@ -34,12 +43,47 @@ class PlannerRepository(
         }
     }
 
+    private fun loadLocalizedSinsAsset(assetName: String): Map<Int, SinItem> {
+        return runCatching {
+            val jsonString = context.assets.open(assetName).bufferedReader().use { it.readText() }
+            val type = object : TypeToken<List<SinItem>>() {}.type
+            val items: List<SinItem> = Gson().fromJson(jsonString, type) ?: emptyList()
+            items.associateBy { it.id }
+        }.getOrElse { emptyMap() }
+    }
+
     val allSins: Flow<List<SinItem>> = combine(
         sinDao.getBuiltInSins(),
-        vaultStore.vaultState
-    ) { builtInSins, vault ->
+        vaultStore.vaultState,
+        userPreferencesRepository.appLanguage
+    ) { builtInSins, vault, language ->
+        val tiById = if (language == AppLanguage.TIGRINYA) {
+            tigrinyaBuiltInsById
+        } else {
+            emptyMap()
+        }
+        val localizedContext = context.localizedContextFor(language)
+        val defaultCategoryName = localizedContext.getString(R.string.category_thought_word_deed)
+        val customQuestion = localizedContext.getString(R.string.custom_sin_question)
+        val customExplanation = localizedContext.getString(R.string.custom_sin_explanation)
+
         val mappedBuiltIns = builtInSins.map { sin ->
-            sin.copy(
+            val localized = tiById[sin.id]
+            val baseSin = if (localized != null) {
+                sin.copy(
+                    categoryNameAm = localized.categoryNameAm,
+                    titleAm = localized.titleAm,
+                    reflectionQuestionAm = localized.reflectionQuestionAm,
+                    explanationAm = localized.explanationAm,
+                    verseReferenceAm = localized.verseReferenceAm,
+                    verseTextAm = localized.verseTextAm,
+                    relatedCommandmentAm = localized.relatedCommandmentAm.orEmpty(),
+                    extraReferencesAm = localized.extraReferencesAm.orEmpty()
+                )
+            } else {
+                sin
+            }
+            baseSin.copy(
                 isSelected = sin.id in vault.selectedBuiltInIds,
                 personalNote = vault.builtInNotes[sin.id].orEmpty()
             )
@@ -48,10 +92,10 @@ class PlannerRepository(
             SinItem(
                 id = custom.id,
                 categoryId = custom.categoryId,
-                categoryNameAm = custom.categoryNameAm,
+                categoryNameAm = if (custom.categoryId == 2) defaultCategoryName else custom.categoryNameAm,
                 titleAm = custom.titleAm,
-                reflectionQuestionAm = "የግል ንስሐ ማስታወሻ",
-                explanationAm = "በእርስዎ የተጨመረ የግል የንስሐ ኃጢአት/ማስታወሻ።",
+                reflectionQuestionAm = customQuestion,
+                explanationAm = customExplanation,
                 verseReferenceAm = "",
                 verseTextAm = "",
                 isSelected = custom.isSelected,

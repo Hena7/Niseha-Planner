@@ -1,7 +1,9 @@
 package com.example.nisehaplanner
 
 import com.example.nisehaplanner.data.prayers.ConfessionalPrayersCatalog
+import com.example.nisehaplanner.data.preferences.AppLanguage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -27,6 +29,21 @@ class ConfessionalPrayersCatalogTest {
         )
         assertTrue(prayers.all { it.titleAm.isNotBlank() && it.paragraphsAm.isNotEmpty() })
         assertTrue(prayers.all { prayer -> prayer.paragraphsAm.all { it.isNotBlank() } })
+    }
+
+    @Test
+    fun catalog_containsAllNineTigrinyaPrayersAndPsalmsInOrder() {
+        val amPrayers = ConfessionalPrayersCatalog.getPrayers(AppLanguage.AMHARIC)
+        val tiPrayers = ConfessionalPrayersCatalog.getPrayers(AppLanguage.TIGRINYA)
+        assertEquals(9, tiPrayers.size)
+        assertEquals(amPrayers.map { it.id }, tiPrayers.map { it.id })
+        assertTrue(tiPrayers.all { it.titleAm.isNotBlank() && it.paragraphsAm.isNotEmpty() })
+        assertTrue(tiPrayers.all { prayer -> prayer.paragraphsAm.all { it.isNotBlank() } })
+        assertEquals("ናይ ንስሓ ጸሎት", ConfessionalPrayersCatalog.findById("prayer_repentance", AppLanguage.TIGRINYA).titleAm)
+        assertNotEquals(
+            ConfessionalPrayersCatalog.findById("psalm_50", AppLanguage.AMHARIC).paragraphsAm.first(),
+            ConfessionalPrayersCatalog.findById("psalm_50", AppLanguage.TIGRINYA).paragraphsAm.first()
+        )
     }
 
     @Test

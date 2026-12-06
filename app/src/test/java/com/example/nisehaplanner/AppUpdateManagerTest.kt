@@ -1,5 +1,6 @@
 package com.example.nisehaplanner
 
+import com.example.nisehaplanner.data.preferences.AppLanguage
 import com.example.nisehaplanner.data.update.AppUpdateInfo
 import com.example.nisehaplanner.data.update.AppUpdateManager
 import org.junit.Assert.assertEquals
@@ -80,5 +81,21 @@ class AppUpdateManagerTest {
         )
         assertFalse(AppUpdateManager.isValidHttpsUpdateUrl("https://evil-github.com/app.apk"))
         assertFalse(AppUpdateManager.isValidHttpsUpdateUrl("ftp://github.com/app.apk"))
+    }
+
+    @Test
+    fun releaseNotesFor_prefersTigrinyaAndFallsBackToAmharic() {
+        val bilingualInfo = AppUpdateInfo(
+            versionCode = 3,
+            versionName = "1.2",
+            apkUrl = "https://github.com/Hena7/Niseha-Planner/releases/download/v1.2/app-release.apk",
+            releaseNotesAm = "የአማርኛ ማብራሪያ",
+            releaseNotesTi = "ናይ ትግርኛ መግለጺ"
+        )
+        assertEquals("የአማርኛ ማብራሪያ", bilingualInfo.releaseNotesFor(AppLanguage.AMHARIC))
+        assertEquals("ናይ ትግርኛ መግለጺ", bilingualInfo.releaseNotesFor(AppLanguage.TIGRINYA))
+
+        val amharicOnlyInfo = bilingualInfo.copy(releaseNotesTi = "")
+        assertEquals("የአማርኛ ማብራሪያ", amharicOnlyInfo.releaseNotesFor(AppLanguage.TIGRINYA))
     }
 }

@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">መደብ ንስሓ</string>
+
+    <!-- Navigation & Common -->
+    <string name="tab_home">መበገሲ</string>
+    <string name="tab_examine">መመርመሪ</string>
+    <string name="tab_my_list">ዝርዝረይ</string>
+    <string name="tab_plan_prayers">መደብን ጸሎትን</string>
+    <string name="navigate_back">ተመለስ</string>
+    <string name="examine_empty">ዝተረኽበ ሓጢኣት የለን።</string>
+    <string name="examine_search_empty">ን«%1$s» ዝመሳሰል ሓጢኣት ኣይተረኽበን።\nብኻልእ ቃል ፈትኑ ወይ ነቲ ምድላይ ኣጽርዩ።</string>
+    <string name="clear_search">ምድላይ ኣጽሪ</string>
+    <string name="selected_count_one">1 ተመሪጹ</string>
+    <string name="selected_count_format">%1$d ተመሪጾም</string>
+    <string name="clear_filters">መጻረዪ ኣጽሪ</string>
+
+    <!-- Examine Screen -->
+    <string name="search_placeholder">ሓጢኣታት ወይ ጥቕስታት ድለ...</string>
+    <string name="category_all">ኩሉ</string>
+    <string name="category_ten_commandments">ዓሠርተ ትእዛዛት</string>
+    <string name="category_thought_word_deed">ብሓሳብ፣ ብቓልን ብግብርን</string>
+    <string name="category_neighbor">ምስ ብጻይ ዘሎ ርክብ</string>
+    <string name="category_god">ምስ እግዚኣብሔር ዘሎ ርክብ</string>
+    <string name="category_spiritual_weakness">መንፈሳዊ ድኽመታት</string>
+    <string name="sin_detail_title">ዝርዝር መብርሂ እቲ ሓጢኣት</string>
+    <string name="verse_title">መረዳእታ መጽሓፍ ቅዱስ</string>
+    <string name="personal_note">ውልቃዊ መዘኻኸሪ</string>
+    <string name="add_note">መዘኻኸሪ ወስኽ</string>
+    <string name="edit_note">መዘኻኸሪ ኣርም</string>
+    <string name="save_note">ኣቐምጥ</string>
+    <string name="cancel">ሰርዝ</string>
+
+    <!-- My List Screen -->
+    <string name="my_list_title">ዝመረጽኩምዎም ናይ ንስሓ ሓጢኣታት</string>
+    <string name="my_list_empty">ክሳብ ሕዚ ዝተመርጸ ናይ ንስሓ ሓጢኣት የለን። ኣብ ክፍሊ መመርመሪ ሓጢኣታት ክትመርጹ ትኽእሉ ኢኹም።</string>
+    <string name="confession_mode">ናይ ንስሓ ንባብ ኩነታት</string>
+    <string name="confession_mode_subtitle">ብጽሞና ንምንባብ ዝተዳለወ</string>
+    <string name="confession_mode_exit">ውጻእ</string>
+    <string name="add_custom_sin">ሓድሽ ሓጢኣት/መዘኻኸሪ ወስኽ</string>
+    <string name="custom_sin_title">ርእሲ እቲ ሓጢኣት ወይ መዘኻኸሪ</string>
+    <string name="custom_sin_question">ውልቃዊ መዘኻኸሪ ንስሓ</string>
+    <string name="custom_sin_explanation">ብርእስኹም ዝተወሰኸ ውልቃዊ ናይ ንስሓ ሓጢኣት/መዘኻኸሪ።</string>
+    <string name="complete_confession">ንስሓ ተፈጺሙ - ነቲ ዝርዝር ኣጽሪ</string>
+    <string name="confirm_wipe_title">ንስሓ ተፈጺሙ ድዩ?</string>
+    <string name="confirm_wipe_message">እዚ ስጉምቲ ኩሎም ዝተመርጹ ሓጢኣታት፣ ዝተወሰኹ መዘኻኸሪታትን ውልቃዊ ሓጢኣታትን ከጽሪ እዩ። ናይ ሎሚ መዓልቲ ከዓ ናይ ንስሓ መዓልቲ ኾይኑ ክምዝገብ እዩ። ርግጸኛ ዲኹም?</string>
+    <string name="confirm_wipe_button">ኣጽሪኻ መዝግብ</string>
+    <string name="confirm_deselect_title">ካብ ዝርዝር ይውጻእ ድዩ?</string>
+    <string name="confirm_deselect_message">«%1$s» ካብ ዝርዝር ዝተመርጹ ሓጢኣታት ንምውጋድ ርግጸኛ ዲኹም?</string>
+    <string name="confirm_deselect_button">ኣውግድ</string>
+
+    <!-- Plan & Prayers Screen -->
+    <string name="days_since_title">ድሕሪ እቲ ናይ መወዳእታ ንስሓ</string>
+    <string name="days_since_one">1 መዓልቲ ሓሊፉ</string>
+    <string name="days_since_format">%1$d መዓልታት ሓሊፎም</string>
+    <string name="days_since_today">ሎሚ ንስሓ ኣቲኹም!</string>
+
+    <string name="last_confession_date">ናይ መወዳእታ ንስሓ ዕለት: %1$s</string>
+    <string name="no_confession_history">ክሳብ ሕዚ ዝተመዝገበ ንስሓ የለን</string>
+    <string name="reminder_settings">መርሃ ግብሪ መዘኻኸሪ</string>
+    <string name="default_reminder_name">ናይ ንስሓ ምድላው መዘኻኸሪ</string>
+    <string name="default_reminder_message">ንመርመራ ሕሊናን መንፈሳዊ ምድላውን ዝመደብኩምዎ ሰዓት በጺሑ ኣሎ።</string>
+    <string name="add_custom_reminder">+ መዘኻኸሪ ወስኽ</string>
+    <string name="reminder_dialog_add_title">ሓድሽ መዘኻኸሪ ወስኽ</string>
+    <string name="reminder_dialog_edit_title">መዘኻኸሪ ኣስተኻኽል</string>
+    <string name="reminder_name_label">ሽም መዘኻኸሪ</string>
+    <string name="reminder_name_placeholder">ንኣብነት፦ ምድላው ንስሓ</string>
+    <string name="reminder_message_label">እንታይ ከዘኻኽረኩም ትደልዩ?</string>
+    <string name="reminder_message_placeholder">ንኣብነት፦ ሕሊናይ መርሚረ ንንስሓ ክዳሎ...</string>
+    <string name="reminder_name_required">በጃኹም ሽም እቲ መዘኻኸሪ ኣእትዉ</string>
+    <string name="reminder_empty">ዝተዳለወ መዘኻኸሪ የለን። ሓድሽ መዘኻኸሪ ክትውስኹ ትኽእሉ ኢኹም።</string>
+    <string name="reminder_off">ጠፊኡ</string>
+    <string name="reminder_daily">መዓልታዊ</string>
+    <string name="reminder_day_sunday">ሰንበት</string>
+    <string name="reminder_day_monday">ሰኑይ</string>
+    <string name="reminder_day_tuesday">ሰሉስ</string>
+    <string name="reminder_day_wednesday">ረቡዕ</string>
+    <string name="reminder_day_thursday">ሓሙስ</string>
+    <string name="reminder_day_friday">ዓርቢ</string>
+    <string name="reminder_day_saturday">ቀዳም</string>
+    <string name="reminder_select_day">መዓልቲ ምረጹ</string>
+    <string name="reminder_select_time">ሰዓት ምረጹ</string>
+    <string name="reminder_save">ኣቐምጥ</string>
+    <string name="reminder_edit_schedule">ኣስተኻኽል</string>
+    <string name="reminder_delete">ኣጥፍእ</string>
+    <string name="reminder_time_morning">ንግሆ</string>
+    <string name="reminder_time_afternoon">ድሕሪ ቀትሪ</string>
+    <string name="reminder_time_evening">ምሸት</string>
+
+    <string name="penance_section_title">መዘኻኸሪ ቀኖናን መደብ ሕይወትን</string>
+    <string name="add_penance">ሓድሽ ቀኖና/መደብ ወስኽ</string>
+    <string name="penance_placeholder">ንኣብነት: 50 ስግደት፣ ተግባር ምጽዋት...</string>
+    <string name="penance_empty">ዝተመዝገበ ቀኖና የለን።</string>
+
+    <string name="prayers_section_title">ጸሎታት ንስሓ</string>
+    <string name="prayers_list_desc">ቅድሚ ንስሓን ድሕሪ ንስሓን ዝጽለዩ ጸሎታትን መዝሙራት ንስሓን</string>
+    <string name="prayer_menu_open">ዝርዝር ጸሎታት</string>
+    <string name="prayer_previous">ቀዳማይ ጸሎት</string>
+    <string name="prayer_next">ዝቕጽል ጸሎት</string>
+    <string name="prayer_before_title">ቅድሚ ንስሓ ዝጽለ ጸሎት</string>
+    <string name="prayer_after_title">ድሕሪ ንስሓ ዝጽለ ጸሎት</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">ምትዕርራያት</string>
+    <string name="security_privacy">ድሕንነትን ምስጢራውነትን</string>
+    <string name="flag_secure_title">Screen Protection</string>
+    <string name="flag_secure_desc">Blocks screenshots and hides app preview in recent apps.</string>
+    <string name="biometric_title">ብኣሻራ ኣጻብዕ / ብገጽ ምኽፋት</string>
+    <string name="biometric_desc">ነቲ መተግበሪ ንምኽፋት ኣሻራ ኣጻብዕ ወይ መለለዪ ገጽ ይጥቀም።</string>
+    <string name="appearance">ትርኢትን ቅርጺ ፊደልን</string>
+    <string name="language_title">ቋንቋ</string>
+    <string name="language_amharic">አማርኛ</string>
+    <string name="language_tigrinya">ትግርኛ</string>
+    <string name="theme_mode_title">ሕብሪ ገጽታ</string>
+    <string name="theme_mode_system">ናይ ስርዓቱ</string>
+    <string name="theme_mode_light">ብርሃን</string>
+    <string name="theme_mode_dark">ጸልማት</string>
+    <string name="font_size_title">ዓቐን ጽሑፍ</string>
+    <string name="font_size_small">ንእሽቶ</string>
+    <string name="font_size_normal">መደበኛ</string>
+    <string name="font_size_large">ዓብዪ</string>
+    <string name="dynamic_color_title">ሕብሪ ገጽታ እቲ ስልኪ</string>
+    <string name="about_app">ብዛዕባ እቲ መተግበሪ</string>
+    <string name="app_version">ቅዳሕ 1.1</string>
+    <string name="app_version_format">ቅዳሕ %1$s</string>
+    <string name="privacy_guarantee">ውልቃዊ ሓበሬታ ኣብ ስልክኹም ጥራይ ዝቕመጥ (ኢንተርኔት ንዝማነ ጥራይ)</string>
+    <string name="update_channel_name">ዝማነታት መተግበሪ</string>
+    <string name="update_channel_desc">ሓድሽ ቅዳሕ እቲ መተግበሪ እንተወጺኡ የፍልጥ</string>
+    <string name="update_notification_title">ሓድሽ ዝማነ መተግበሪ ኣሎ (v%1$s)</string>
+    <string name="update_notification_default_body">ነቲ ዝተመሓየሸ ቅዳሕ ንምውራድን ንምጽዓንን ጠውቑ።</string>
+    <string name="update_check_title">Check Updates</string>
+    <string name="update_check_idle_desc">ሓድሽ ቅዳሕ እንተሃልዩ ኣረጋግጽ</string>
+    <string name="update_checking_desc">ዝማነታት ይፍተሽ ኣሎ...</string>
+    <string name="update_up_to_date_desc">ኣብቲ ናይ ቀረባ ጊዜ ቅዳሕ (%1$s) ኣለኹም</string>
+    <string name="update_available_desc">ሓድሽ ቅዳሕ (%1$s) ድሉው ኣሎ</string>
+    <string name="update_error_check_desc">ዝማነ ምርግጋጽ ኣይተኻእለን (ኢንተርኔትኩም ኣረጋግጹ)</string>
+    <string name="update_dialog_title">ሓድሽ ዝማነ መተግበሪ ኣሎ</string>
+    <string name="update_version_change">ሕዚ: %1$s  →  ሓድሽ: %2$s</string>
+    <string name="update_downloading_progress">ዝማነ ይወርድ ኣሎ... %1$d%%</string>
+    <string name="update_permission_needed">ነቲ ዝማነ ንምጽዓን ኣብ ቅንብር እዚ ስልኪ ካብዚ መተግበሪ ንምጽዓን ፍቓድ ሃቡ።</string>
+    <string name="update_grant_permission">ናይ ምጽዓን ፍቓድ ሃብ</string>
+    <string name="update_install_now">ሕዚ ጽዓን</string>
+    <string name="update_download_install">ኣውርድን ጽዓንን</string>
+    <string name="update_later">ድሒረ</string>
+    <string name="update_retry">ከም ብሓድሽ ፈትን</string>
+    <string name="update_open_browser">ብብራውዘር ኣውርድ</string>
+    <string name="update_download_failed">ነቲ ዝማነ ምውራድ ኣይተኻእለን። በጃኹም ኢንተርኔትኩም ኣረጋጊጽኩም ከም ብሓድሽ ፈትኑ።</string>
+    <string name="update_install_failed">መስኮት መጽዓኒ ምኽፋት ኣይተኻእለን። ብብራውዘር ኣውሪድኩም ክትጽዕንዎ ትኽእሉ ኢኹም።</string>
+
+    <!-- Biometric Lock -->
+    <string name="lock_screen_title">መደብ ንስሓ ተዓጽዩ ኣሎ</string>
+    <string name="lock_screen_desc">ትሕዝቶኡ ንምርኣይ በጃኹም ናይ ምስጢር ቃልኩም ወይ ኣሻራ ኣጻብዕኩም ተጠቐሙ።</string>
+    <string name="unlock_button">ነቲ መተግበሪ ክፈት</string>
+    <string name="biometric_prompt_title">መንነትኩም ኣረጋግጹ</string>
+    <string name="biometric_prompt_subtitle">ንመተግበሪ መደብ ንስሓ ንምኽፋት</string>
+
+    <!-- Home Hub & Disclaimer -->
+    <string name="greeting_morning">ከመይ ሓዲርኩም</string>
+    <string name="greeting_afternoon">ከመይ ውዒልኩም</string>
+    <string name="greeting_evening">ከመይ ኣምሲኹም</string>
+    <string name="home_subtitle">መንፈሳዊ ምድላውን መደብ ንስሓን</string>
+    <string name="home_prayers_title">ጸሎታት ንስሓ</string>
+    <string name="home_prayers_desc">ቅድሚ ንስሓን ድሕሪ ንስሓን ዝጽለዩ ጸሎታትን መዝሙራት ንስሓን</string>
+    <string name="home_assessment_title">ውልቃዊ መርመራ ሕሊና ጀምር</string>
+    <string name="home_assessment_desc">ብዝተመርሐ ሕቶታት ወይ ብዝርዝር ኩነታት ሕሊናኹም መርምሩ</string>
+    <string name="home_view_list_cta">ዝተመርጹ ሓጢኣታት ተመልከቱ</string>
+    <string name="home_disclaimer_button">መተሓሳሰብን ምስጢራውነትን</string>
+    <string name="disclaimer_title">መተሓሳሰቢ</string>
+    <string name="disclaimer_confidential">ምሉእ ብምሉእ ምስጢራዊ</string>
+    <string name="disclaimer_body_privacy">እዚ መተግበሪ ሽም፣ ኢሜይል፣ ኣድራሻ ወይ ዝኾነ ውልቃዊ ሓበሬታ ኣይእክብን። ርክብ ኢንተርኔት ዝጥቀም ሓድሽ ዝማነ መተግበሪ እንተሃልዩ ንምርግጋጽን ንምውራድን ጥራይ እዩ። ኩሉ ናይ ንስሓ ሓበሬታ ኣብ ስልክኹም ጥራይ ይቕመጥ።</string>
+    <string name="disclaimer_body_age">እዚ መተግበሪ መደብ ንስሓ ዕድሚኦም ልዕሊ 13 ዓመት ንዝኾኑ ተጠቀምቲ ዝተዳለወ እዩ።</string>
+    <string name="disclaimer_body_purpose">ዕላማ እዚ መተግበሪ ነቲ ተነሳሒ ሰብ ምስ ኣቦ ንስሓኡ ንዝገብሮ ንስሓ ንኽዳሎ ምሕጋዝ እዩ።</string>
+    <string name="disclaimer_body_priest">እዚ መተግበሪ ብዝኾነ መልክዑ ኣብ ቅድሚ ካህን ዝግበር ንስሓን ዝወሃብ ጸሎተ ፍትሓትን ኣይትክእን እዩ።</string>
+    <string name="disclaimer_close">ዕጾ</string>
+
+    <!-- Self-Assessment Flow -->
+    <string name="assessment_title">ውልቃዊ መርመራ ሕሊና</string>
+    <string name="assessment_options_section">ኣማራጺታት መርመራ</string>
+    <string name="assessment_option_guided">ዝተመርሐ ሕቶታት</string>
+    <string name="assessment_option_guided_desc">ብሓንቲ እዋን ሓደ ሕቶ ምስ መረዳእታ መጽሓፍ ቅዱስ</string>
+    <string name="assessment_option_checklist">ዝርዝር ኩነታት</string>
+    <string name="assessment_option_checklist_desc">ኩሎም ሓጢኣታት ኣብ ሓደ ገጽ ዝረኣዩሉ</string>
+    <string name="assessment_guide_section">መሰረት መምርሒ ንስሓ</string>
+    <string name="guide_over_18">ልዕሊ 18 ዓመት ንዝኾኑ</string>
+    <string name="guide_over_18_desc">ዕድሚኦም ልዕሊ 18 ዓመት ንዝኾኑ ተወሳኺ መምርሒ</string>
+    <string name="guide_married">ንሰብ ሓዳር</string>
+    <string name="guide_married_desc">ኣብ ናይ ሓዳር ሕይወት ንዝነብሩ ተወሳኺ መምርሒ</string>
+    <string name="guide_servant">ንኣገልገልቲ</string>
+    <string name="guide_servant_desc">ኣብ ኣገልግሎት ቤተ ክርስቲያን ሓላፍነት ንዘለዎም ተወሳኺ መምርሒ</string>
+    <string name="action_next">ዝቕጽል</string>
+    <string name="action_start">ጀምር</string>
+    <string name="action_previous">ቀዳማይ</string>
+    <string name="action_submit">ኣእትውን ዝርዝር ርኣይን</string>
+    <string name="questionnaire_overview_title">ሕቶታት መርመራ</string>
+    <string name="questionnaire_overview_desc">እዚ መምርሒ ንነፍሲ ብዓሚቕ ንምምርማር ኣብ ሰለስተ ዋና ክፍልታት ተኸፊሉ ኣሎ፦</string>
+    <string name="questionnaire_categories_header">ምድባት</string>
+    <string name="part_1_title">ምስ እግዚኣብሔር ዘሎ በደል</string>
+    <string name="part_2_title">ምስ ብጻይ ዘሎ በደል</string>
+    <string name="part_3_title">ምስ ርእሲ ዘሎን መንፈሳዊ ድኽመታትን</string>
+    <string name="part_questions_count">%1$d ሕቶታት</string>
+    <string name="starting_with">መጀመሪ ክፍሊ</string>
+    <string name="starting_part_1">ክፍሊ 1፡ ምስ እግዚኣብሔር ዘሎ በደል</string>
+    <string name="question_progress">ሕቶ %1$d ካብ %2$d</string>
+    <string name="related_to">ዝተኣሳሰረ ርእሲ</string>
+    <string name="summarized_as">ጽሟቕ ንስሓ</string>
+    <string name="decision_righteous_prefix">ነዚ በደል ኣይገበርኩን</string>
+    <string name="decision_righteous_label">ብቸርነቱ ሓልዩኒ</string>
+    <string name="decision_repenting_prefix">ነዚ በደል ፈጺመ ኣለኹ</string>
+    <string name="decision_repenting_label">ንስሓ እኣቱ</string>
+    <string name="biblical_references">መረዳእታታት መጽሓፍ ቅዱስ</string>
+    <string name="tap_reference_hint">ጥቕሲ ንምንባብ ጠውቑ</string>
+    <string name="category_prefix">ምድብ፡ %1$s</string>
+    <string name="checklist_scope_filtered">ብዝተመርጸ መምርሒ ዝተጻረየ</string>
+    <string name="checklist_show_all">ኩሉ ኣርኢ</string>
+
+    <!-- Security Setup, Lock & Forgot-Password Wipe -->
+    <string name="security_setup_title">መዕጸዊ ድሕንነት ኣዳሉ</string>
+    <string name="security_setup_subtitle">ውልቃዊ ዝርዝር ንስሓኹምን መዘኻኸሪታትኩምን ብምስጢር ንምሕላው ናይ ምስጢር ቃል ኣዳልዉ።</string>
+    <string name="security_jit_notice">ንምምዝጋብ ወይ «ዝርዝረይ» ንምኽፋት መጀመርታ ናይ ምስጢር ቃል ኣዳልዉ።</string>
+    <string name="password_label">ናይ ምስጢር ቃል (ካብ 4–8 ቁምፊ)</string>
+    <string name="confirm_password_label">ናይ ምስጢር ቃል ኣረጋግጽ</string>
+    <string name="password_rule_length">ካብ 4 ክሳብ 8 ቁምፊታት ክኸውን ኣለዎ</string>
+    <string name="password_rule_match">ክልቲኦም ናይ ምስጢር ቃላት ክመሳሰሉ ኣለዎም</string>
+    <string name="save_password_button">ናይ ምስጢር ቃል ኣቐምጥ</string>
+    <string name="biometric_setup_title">ብኣሻራ ኣጻብዕ / ብገጽ ምኽፋት ይበራህ ድዩ?</string>
+    <string name="biometric_setup_desc">ብቅልጡፍ ንምኽፋት ኣሻራ ኣጻብዕ ወይ መለለዪ ገጽ ክትጥቀሙ ትኽእሉ ኢኹም፤ ናይ ምስጢር ቃልኩም ከዓ ኩሉ ጊዜ ይሰርሕ።</string>
+    <string name="enable_biometric_button">ኣብርህ</string>
+    <string name="skip_biometric_button">ብናይ ምስጢር ቃል ጥራይ ቀጽል</string>
+    <string name="enter_password_label">ናይ ምስጢር ቃልኩም ኣእትዉ</string>
+    <string name="unlock_with_password">ብናይ ምስጢር ቃል ክፈት</string>
+    <string name="unlock_with_biometric">ብኣሻራ ኣጻብዕ / ብገጽ ክፈት</string>
+    <string name="use_password_instead">ብናይ ምስጢር ቃል እቶ</string>
+    <string name="wrong_password_attempts">ጌጋ ናይ ምስጢር ቃል (ዝተረፉ ፈተነታት፡ %1$d)</string>
+    <string name="cooldown_message">ብተደጋጋሚ ጌጋ ምኽንያት ን%1$d ሰከንድ ተጸበዩ</string>
+    <string name="forgot_password_button">ናይ ምስጢር ቃል ረሲዐ?</string>
+    <string name="forgot_wipe_title">ናይ ምስጢር ቃልኩም ረሲዕኩም ድኹም?</string>
+    <string name="forgot_wipe_warning">ውልቃዊ ናይ ንስሓ ሓበሬታኹም ብምስጢር ተዓጽዩ ስለ ዝቕመጥ ብዘይ ናይ ምስጢር ቃል ምምላስ ኣይከኣልን።\n\nእንተቐጺልኩም እዞም ዝስዕቡ ንሓዋሩ ክጠፍኡ እዮም፦\n• ዝተመርጹ ናይ ንስሓ ሓጢኣታት\n• ውልቃዊ መዘኻኸሪታትን ዝተወሰኹ ሓጢኣታትን\n• መዘኻኸሪታት ቀኖናን ታሪኽ ንስሓን\n• ቅንብር ናይ ምስጢር ቃል\n\n(እቲ ቀንዲ ዝርዝር መመርመሪ ሓጢኣት ግን ኣይጠፍእን።)</string>
+    <string name="forgot_wipe_type_instruction">ነዚ ንምርግጋጽ ኣብ ታሕቲ «ኣጥፍእ» ኢልኩም ጽሓፉ</string>
+    <string name="forgot_wipe_keyword">ኣጥፍእ</string>
+    <string name="forgot_wipe_confirm_button">ሓበሬታይ ንሓዋሩ ኣጥፍእ</string>
+    <string name="change_password_title">ናይ ምስጢር ቃል ቀይር</string>
+    <string name="setup_password_title">ናይ ምስጢር ቃል ኣዳሉ</string>
+    <string name="password_set_status">እቲ መተግበሪ ብናይ ምስጢር ቃል ተዓጽዩ ኣሎ።</string>
+    <string name="password_not_set_status">ክሳብ ሕዚ ናይ ምስጢር ቃል ኣይተዳለወን።</string>
+    <string name="current_password_label">ናይ ሕዚ ናይ ምስጢር ቃል</string>
+    <string name="new_password_label">ሓድሽ ናይ ምስጢር ቃል (ካብ 4–8 ቁምፊ)</string>
+    <string name="flag_secure_always_on">Blocks screenshots and hides app preview in recent apps.</string>
+    <string name="biometric_requires_password">መጀመርታ ናይ ምስጢር ቃል ኣዳልዉ።</string>
+    <string name="biometric_unavailable">ኣብዚ መሳርሒ ኣሻራ ኣጻብዕ ወይ መለለዪ ገጽ ኣይተረኽበን።</string>
+    <string name="password_changed_toast">እቲ ናይ ምስጢር ቃል ብዓወት ተቐይሩ ኣሎ።</string>
+
+    <!-- Branding -->
+    <string name="branding_org_name">እንዳ ኢየሱስ ግቢ ጉባኤ</string>
+    <string name="branding_prepared_by">ብ እንዳ ኢየሱስ ግቢ ጉባኤ ዝተዳለወ</string>
+    <string name="welcome_prepared_by">ብእንዳ ኢየሱስ ግቢ ጉባኤ ዝተዳለወ</string>
+    <string name="welcome_skip">Skip</string>
+    <string name="branding_attribution_title">ዘዳለዎ</string>
+</resources>

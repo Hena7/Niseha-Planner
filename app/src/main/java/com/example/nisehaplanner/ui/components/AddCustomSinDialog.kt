@@ -35,6 +35,7 @@ fun AddCustomSinDialog(
 ) {
     var titleText by remember { mutableStateOf("") }
     var noteText by remember { mutableStateOf("") }
+    val defaultCategoryName = stringResource(R.string.category_thought_word_deed)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -84,8 +85,8 @@ fun AddCustomSinDialog(
                     if (titleText.isNotBlank()) {
                         onAddCustomSin(
                             titleText.trim(),
-                            2, // በሐሳብ፣ በቃል እና በግብር
-                            "በሐሳብ፣ በቃል እና በግብር",
+                            2,
+                            defaultCategoryName,
                             noteText.trim()
                         )
                         onDismiss()

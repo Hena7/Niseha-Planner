@@ -12,6 +12,8 @@ import androidx.work.WorkerParameters
 import com.example.nisehaplanner.MainActivity
 import com.example.nisehaplanner.NisehaPlannerApplication
 import com.example.nisehaplanner.R
+import com.example.nisehaplanner.data.preferences.AppLanguage
+import com.example.nisehaplanner.data.preferences.localizedContextFor
 import com.example.nisehaplanner.data.update.AppUpdateManager
 import java.util.concurrent.TimeUnit
 
@@ -37,8 +39,13 @@ class UpdateCheckWorker(
 
         app.userPreferencesRepository.setLastNotifiedUpdateVersionCode(remote.versionCode)
 
-        val message = remote.releaseNotesAm.ifBlank {
-            context.getString(R.string.update_notification_default_body, remote.versionName)
+        val language = runCatching {
+            app.userPreferencesRepository.getAppLanguageSnapshot()
+        }.getOrNull() ?: AppLanguage.AMHARIC
+        val localizedContext = context.localizedContextFor(language)
+
+        val message = remote.releaseNotesFor(language).ifBlank {
+            localizedContext.getString(R.string.update_notification_default_body, remote.versionName)
         }
         val tapIntent = Intent(context, MainActivity::class.java).apply {
             putExtra(AppUpdateManager.EXTRA_TRIGGER_UPDATE_CHECK, true)
@@ -47,10 +54,10 @@ class UpdateCheckWorker(
         AppNotificationHelper.showNotification(
             context = context,
             channelId = "niseha_planner_updates",
-            channelName = context.getString(R.string.update_channel_name),
-            channelDescription = context.getString(R.string.update_channel_desc),
+            channelName = localizedContext.getString(R.string.update_channel_name),
+            channelDescription = localizedContext.getString(R.string.update_channel_desc),
             notificationId = 2001,
-            title = context.getString(R.string.update_notification_title, remote.versionName),
+            title = localizedContext.getString(R.string.update_notification_title, remote.versionName),
             message = message,
             launchIntent = tapIntent
         )

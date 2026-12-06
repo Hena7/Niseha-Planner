@@ -10,7 +10,9 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.example.nisehaplanner.NisehaPlannerApplication
 import com.example.nisehaplanner.R
+import com.example.nisehaplanner.data.preferences.AppLanguage
 import com.example.nisehaplanner.data.preferences.CustomReminder
+import com.example.nisehaplanner.data.preferences.localizedContextFor
 import java.util.Calendar
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
@@ -25,8 +27,13 @@ class ReminderWorker(
         val inputTitle = inputData.getString(KEY_REMINDER_TITLE).orEmpty()
         val inputMessage = inputData.getString(KEY_REMINDER_MESSAGE).orEmpty()
 
+        val app = context.applicationContext as? NisehaPlannerApplication
+        val language = runCatching {
+            app?.userPreferencesRepository?.getAppLanguageSnapshot()
+        }.getOrNull() ?: AppLanguage.AMHARIC
+        val localizedContext = context.localizedContextFor(language)
+
         val liveReminder = runCatching {
-            val app = context.applicationContext as? NisehaPlannerApplication
             app?.userPreferencesRepository
                 ?.getCustomRemindersSnapshot()
                 ?.firstOrNull { it.id == reminderId }
@@ -37,15 +44,15 @@ class ReminderWorker(
         }
 
         val resolvedTitle = (liveReminder?.name ?: inputTitle)
-            .ifBlank { context.getString(R.string.default_reminder_name) }
+            .ifBlank { localizedContext.getString(R.string.default_reminder_name) }
         val resolvedMessage = (liveReminder?.message ?: inputMessage)
-            .ifBlank { context.getString(R.string.default_reminder_message) }
+            .ifBlank { localizedContext.getString(R.string.default_reminder_message) }
 
         AppNotificationHelper.showNotification(
             context = context,
             channelId = "niseha_planner_reminders",
-            channelName = context.getString(R.string.reminder_settings),
-            channelDescription = context.getString(R.string.default_reminder_name),
+            channelName = localizedContext.getString(R.string.reminder_settings),
+            channelDescription = localizedContext.getString(R.string.default_reminder_name),
             notificationId = 1000 + reminderId,
             title = resolvedTitle,
             message = resolvedMessage

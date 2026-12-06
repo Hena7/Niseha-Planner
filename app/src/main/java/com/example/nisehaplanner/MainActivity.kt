@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -17,12 +18,15 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.nisehaplanner.data.preferences.AppLanguage
 import com.example.nisehaplanner.data.update.AppUpdateManager
 import com.example.nisehaplanner.ui.assessment.SelfAssessmentViewModel
 import com.example.nisehaplanner.ui.assessment.SelfAssessmentViewModelFactory
@@ -106,6 +110,25 @@ class MainActivity : AppCompatActivity() {
             val fontScale by settingsViewModel.fontScale.collectAsStateWithLifecycle()
             val themeMode by settingsViewModel.themeMode.collectAsStateWithLifecycle()
             val isDynamicColorEnabled by settingsViewModel.isDynamicColorEnabled.collectAsStateWithLifecycle()
+            val loadedAppLanguage by settingsViewModel.loadedAppLanguage.collectAsStateWithLifecycle(initialValue = null)
+
+            LaunchedEffect(loadedAppLanguage) {
+                val targetLanguage = loadedAppLanguage ?: return@LaunchedEffect
+                val currentTags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+                val currentCode = currentTags.substringBefore(',').substringBefore('-').ifBlank { null }
+                when {
+                    targetLanguage == AppLanguage.TIGRINYA && currentCode != AppLanguage.TIGRINYA.code -> {
+                        AppCompatDelegate.setApplicationLocales(
+                            LocaleListCompat.forLanguageTags(AppLanguage.TIGRINYA.code)
+                        )
+                    }
+                    targetLanguage == AppLanguage.AMHARIC && currentCode != null && currentCode != AppLanguage.AMHARIC.code -> {
+                        AppCompatDelegate.setApplicationLocales(
+                            LocaleListCompat.forLanguageTags(AppLanguage.AMHARIC.code)
+                        )
+                    }
+                }
+            }
 
             // Keep FLAG_SECURE enforced
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)

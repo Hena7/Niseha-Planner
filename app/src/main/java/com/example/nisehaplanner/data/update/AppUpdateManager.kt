@@ -11,6 +11,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
+import com.example.nisehaplanner.data.preferences.AppLanguage
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.Dispatchers
@@ -25,8 +26,16 @@ data class AppUpdateInfo(
     @SerializedName("versionCode") val versionCode: Int = 0,
     @SerializedName("versionName") val versionName: String = "",
     @SerializedName("apkUrl") val apkUrl: String = "",
-    @SerializedName("releaseNotesAm") val releaseNotesAm: String = ""
-)
+    @SerializedName("releaseNotesAm") val releaseNotesAm: String = "",
+    @SerializedName("releaseNotesTi") val releaseNotesTi: String = ""
+) {
+    fun releaseNotesFor(language: AppLanguage): String {
+        return when (language) {
+            AppLanguage.TIGRINYA -> releaseNotesTi.ifBlank { releaseNotesAm }
+            AppLanguage.AMHARIC -> releaseNotesAm
+        }
+    }
+}
 
 object AppUpdateManager {
 
@@ -61,7 +70,8 @@ object AppUpdateManager {
         return parsed.copy(
             versionName = parsed.versionName.trim(),
             apkUrl = parsed.apkUrl.trim(),
-            releaseNotesAm = parsed.releaseNotesAm.trim()
+            releaseNotesAm = parsed.releaseNotesAm.trim(),
+            releaseNotesTi = parsed.releaseNotesTi.trim()
         )
     }
 

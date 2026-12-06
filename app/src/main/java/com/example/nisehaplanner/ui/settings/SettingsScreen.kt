@@ -62,6 +62,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.R
+import com.example.nisehaplanner.data.preferences.AppLanguage
 import com.example.nisehaplanner.data.security.CryptoEngine
 import com.example.nisehaplanner.data.security.UnlockResult
 import com.example.nisehaplanner.ui.components.GlassBox
@@ -91,6 +92,7 @@ fun SettingsScreen(
     val fontScale by viewModel.fontScale.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val isDynamicColorEnabled by viewModel.isDynamicColorEnabled.collectAsStateWithLifecycle()
+    val appLanguage by viewModel.appLanguage.collectAsStateWithLifecycle()
 
     val canUseBiometrics = remember { BiometricHelper.isBiometricAvailable(context) }
     var showChangePasswordDialog by remember { mutableStateOf(false) }
@@ -260,6 +262,35 @@ fun SettingsScreen(
                 shape = RoundedCornerShape(24.dp)
             ) {
                 Column {
+                    // App Language Selector
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = stringResource(R.string.language_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        SegmentedPillSelector(
+                            options = listOf(
+                                AppLanguage.AMHARIC to stringResource(R.string.language_amharic),
+                                AppLanguage.TIGRINYA to stringResource(R.string.language_tigrinya)
+                            ),
+                            selectedValue = appLanguage,
+                            onSelect = { selectedLanguage ->
+                                if (selectedLanguage != appLanguage) {
+                                    viewModel.setAppLanguage(selectedLanguage)
+                                }
+                            }
+                        )
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        thickness = 0.75.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                    )
+
                     // Theme Mode Selector
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(

@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.example.nisehaplanner.R
+import com.example.nisehaplanner.data.preferences.AppLanguage
 import com.example.nisehaplanner.data.update.AppUpdateInfo
 import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
 import com.example.nisehaplanner.ui.update.UpdateErrorReason
@@ -49,6 +50,7 @@ import kotlin.math.roundToInt
 fun UpdateAvailableDialog(
     state: UpdateUiState,
     installedVersionName: String,
+    appLanguage: AppLanguage = AppLanguage.AMHARIC,
     onStartDownload: (AppUpdateInfo) -> Unit,
     onRequestInstallPermission: () -> Unit,
     onLaunchInstaller: () -> Unit,
@@ -128,9 +130,10 @@ fun UpdateAvailableDialog(
             )
             Spacer(modifier = Modifier.height(14.dp))
 
-            if (info.releaseNotesAm.isNotBlank()) {
+            val releaseNotes = info.releaseNotesFor(appLanguage)
+            if (releaseNotes.isNotBlank()) {
                 Text(
-                    text = info.releaseNotesAm,
+                    text = releaseNotes,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.92f),
                     textAlign = TextAlign.Start,

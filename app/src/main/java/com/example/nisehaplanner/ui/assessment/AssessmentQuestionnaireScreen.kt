@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.bible.BibleVersesCatalog
+import com.example.nisehaplanner.data.preferences.AppLanguage
 import com.example.nisehaplanner.ui.components.GlassCard
 import com.example.nisehaplanner.ui.components.PersonalNoteDialog
 import com.example.nisehaplanner.ui.components.QuoteCard
@@ -83,6 +84,7 @@ import com.example.nisehaplanner.ui.theme.LocalIsDarkTheme
 @Composable
 fun AssessmentQuestionnaireScreen(
     viewModel: SelfAssessmentViewModel,
+    appLanguage: AppLanguage = AppLanguage.AMHARIC,
     onFinishAssessment: () -> Unit,
     onProtectAction: (() -> Unit) -> Unit = { it() },
     modifier: Modifier = Modifier
@@ -391,7 +393,7 @@ fun AssessmentQuestionnaireScreen(
                     exit = fadeOut() + shrinkVertically()
                 ) {
                     val activeRef = selectedRefLabel ?: currentSin.verseReferenceAm
-                    val activeVerseText = BibleVersesCatalog.resolveVerseText(activeRef, currentSin)
+                    val activeVerseText = BibleVersesCatalog.resolveVerseText(activeRef, currentSin, appLanguage)
                     Column(modifier = Modifier.padding(top = 10.dp)) {
                         if (activeVerseText.isNotBlank()) {
                             AnimatedContent(

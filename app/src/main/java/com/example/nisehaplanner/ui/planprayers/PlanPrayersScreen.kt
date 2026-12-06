@@ -79,6 +79,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nisehaplanner.R
 import com.example.nisehaplanner.data.prayers.ConfessionalPrayersCatalog
+import com.example.nisehaplanner.data.preferences.AppLanguage
 import com.example.nisehaplanner.data.preferences.CustomReminder
 import com.example.nisehaplanner.ui.components.GlassCard
 import com.example.nisehaplanner.ui.components.StaggeredEntrance
@@ -92,6 +93,7 @@ import java.util.Locale
 @Composable
 fun PlanPrayersScreen(
     viewModel: PlanPrayersViewModel,
+    appLanguage: AppLanguage = AppLanguage.AMHARIC,
     onOpenPrayer: (String) -> Unit,
     onProtectAction: (() -> Unit) -> Unit = { it() },
     modifier: Modifier = Modifier
@@ -440,7 +442,7 @@ fun PlanPrayersScreen(
                 shape = RoundedCornerShape(24.dp)
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    val prayers = ConfessionalPrayersCatalog.prayers
+                    val prayers = ConfessionalPrayersCatalog.getPrayers(appLanguage)
                     prayers.forEachIndexed { index, prayer ->
                         Row(
                             modifier = Modifier
